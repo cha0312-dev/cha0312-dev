@@ -47,17 +47,8 @@
   .card-head b { color: inherit; font-weight: 600; }
   .card-head .pencil { margin-left: auto; opacity: .55; }
   .card-body { padding: 20px 22px 26px; font-size: 15px; line-height: 1.55; }
-  .card-body img.hero { width: 100%; display: block; border-radius: 2px; margin-bottom: 20px; }
-  .card-body p { margin: 0 0 14px; }
-  .card-body p:last-child { margin-bottom: 0; }
-
-  details { margin-bottom: 12px; }
-  details:last-of-type { margin-bottom: 18px; }
-  summary { cursor: pointer; font-size: 15px; padding: 2px 0; }
-  summary::marker { color: var(--muted); }
-  details > *:not(summary) { margin-top: 10px; }
-  .card-body ul { margin: 8px 0 0; padding-left: 22px; }
-  .card-body li { margin-bottom: 4px; }
+  .card-body img { width: 100%; display: block; border-radius: 2px; }
+  .card-body img + img { margin-top: 18px; }
   a { color: var(--link); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .foot { text-align: right; margin-top: 18px; font-size: 12px; color: var(--muted); }
@@ -71,7 +62,7 @@
 
 <div class="top">
   <h1>PROJECT EXIT</h1>
-  <p>preview of github.com/cha0312-dev — 880px README column @ 1472px source</p>
+  <p>preview of github.com/cha0312-dev — same two images render in both themes (no theme switching)</p>
 </div>
 
 <div class="grid">
@@ -89,36 +80,8 @@
       <main class="card">
         <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">✎</span></div>
         <div class="card-body">
-          <img class="hero" src="assets/hero-dark.png" alt="dithered hands">
-
-          <details open>
-            <summary><b>PROJECT EXIT</b></summary>
-            <p>I'm <b>wopwop</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
-            <p><b>PHP + MySQL</b> on XAMPP, <b>Flutter + Firebase</b> when the idea earns it, and <b>static sites</b> when it doesn't deserve more than that.</p>
-          </details>
-
-          <details open>
-            <summary><b>On the shelf</b></summary>
-            <ul>
-              <li><a href="#"><b>RentGo</b></a> — rental app, Flutter + Firebase</li>
-              <li><a href="#"><b>School Portal</b></a> — grades, attendance, fees. PHP + MySQL</li>
-              <li><a href="#"><b>Dink Courts</b></a> — pickleball court booking, PHP + MySQL</li>
-              <li><a href="#"><b>Tetris</b></a> — rebuilt four times, still counting</li>
-              <li><a href="#"><b>Aurora Coffee</b></a> — a café site that is 80% atmosphere</li>
-              <li><a href="#"><b>Portfolio</b></a> — where the rest of it lives</li>
-            </ul>
-          </details>
-
-          <details open>
-            <summary><b>Fun facts</b></summary>
-            <ul>
-              <li>I've rebuilt the same Tetris at least four times.</li>
-              <li>My café site has better atmosphere than the café.</li>
-              <li>Pickleball turned out to be a better brief than most briefs.</li>
-              <li>I debug best at 2am and regret it by 8am.</li>
-            </ul>
-          </details>
-
+          <img src="assets/hero-dark.png" alt="dithered hands">
+          <img src="assets/reference-dark.png" alt="dithered reference strips">
           <div class="foot"><b>wopwop</b> · portfolio · github</div>
         </div>
       </main>
@@ -138,36 +101,8 @@
       <main class="card">
         <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">✎</span></div>
         <div class="card-body">
-          <img class="hero" src="assets/hero-light.png" alt="dithered hands">
-
-          <details open>
-            <summary><b>PROJECT EXIT</b></summary>
-            <p>I'm <b>wopwop</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
-            <p><b>PHP + MySQL</b> on XAMPP, <b>Flutter + Firebase</b> when the idea earns it, and <b>static sites</b> when it doesn't deserve more than that.</p>
-          </details>
-
-          <details open>
-            <summary><b>On the shelf</b></summary>
-            <ul>
-              <li><a href="#"><b>RentGo</b></a> — rental app, Flutter + Firebase</li>
-              <li><a href="#"><b>School Portal</b></a> — grades, attendance, fees. PHP + MySQL</li>
-              <li><a href="#"><b>Dink Courts</b></a> — pickleball court booking, PHP + MySQL</li>
-              <li><a href="#"><b>Tetris</b></a> — rebuilt four times, still counting</li>
-              <li><a href="#"><b>Aurora Coffee</b></a> — a café site that is 80% atmosphere</li>
-              <li><a href="#"><b>Portfolio</b></a> — where the rest of it lives</li>
-            </ul>
-          </details>
-
-          <details open>
-            <summary><b>Fun facts</b></summary>
-            <ul>
-              <li>I've rebuilt the same Tetris at least four times.</li>
-              <li>My café site has better atmosphere than the café.</li>
-              <li>Pickleball turned out to be a better brief than most briefs.</li>
-              <li>I debug best at 2am and regret it by 8am.</li>
-            </ul>
-          </details>
-
+          <img src="assets/hero-dark.png" alt="dithered hands">
+          <img src="assets/reference-dark.png" alt="dithered reference strips">
           <div class="foot"><b>wopwop</b> · portfolio · github</div>
         </div>
       </main>
@@ -177,10 +112,9 @@
 </div>
 
 <div class="note">
-  This page forces each theme so you can compare them side by side. On GitHub the swap is automatic:
-  <code>&lt;picture&gt;</code> + <code>prefers-color-scheme</code> picks <code>hero-dark.png</code> or <code>hero-light.png</code>
-  based on the viewer's system setting, not GitHub's theme toggle. Both versions carry a solid background
-  (<code>#0d1117</code> / <code>#ffffff</code>) so a mismatch never leaves a blank rectangle.
+  Both images sit on the same <code>#0d1117</code> ground with baked rounded corners, so on GitHub's dark theme
+  they melt into the page, and on the light theme they read as matching dark cards.
+  <code>hero-light.png</code> is kept in <code>assets/</code> but no longer referenced by the README.
 </div>
 
 </body>
