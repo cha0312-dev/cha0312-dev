@@ -1,5 +1,5 @@
-![One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT](assets/hero-dark.png#gh-dark-mode-only)
-![One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT](assets/hero-light.png#gh-light-mode-only)
+<img src="assets/hero-dark.png" width="100%"
+     alt="One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT">
 
 <details open>
 <summary><b>PROJECT EXIT</b></summary>
