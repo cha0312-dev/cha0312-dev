@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wopwop — profile preview</title>
+<style>
+  :root { --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 24px 64px;
+    background: #010409;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    color: #e6edf3;
+  }
+  .top { max-width: 1860px; margin: 0 auto 24px; display: flex; align-items: baseline; gap: 16px; }
+  .top h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  .top p { margin: 0; font-size: 13px; color: #8b949e; }
+  .grid { max-width: 1860px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1300px) { .grid { grid-template-columns: 1fr; } }
+
+  .panel { border: 1px solid #30363d; border-radius: 12px; overflow: hidden; position: relative; }
+  .panel .tag {
+    position: absolute; top: 10px; right: 10px; z-index: 5;
+    font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    padding: 5px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .55;
+  }
+  .dark  { background: #0d1117; color: #e6edf3; --muted:#8b949e; --line:#30363d; --link:#4493f8; }
+  .light { background: #ffffff; color: #1f2328; --muted:#59636e; --line:#d1d9e0; --link:#0969da; }
+
+  .profile { display: grid; grid-template-columns: 232px 1fr; gap: 24px; padding: 28px 24px 36px; }
+  @media (max-width: 760px) { .profile { grid-template-columns: 1fr; } }
+
+  aside .avatar { width: 168px; height: 168px; border-radius: 50%; display: block; }
+  aside h2 { font-size: 22px; font-weight: 600; margin: 14px 0 0; line-height: 1.25; }
+  aside .handle { font-size: 18px; font-weight: 300; color: var(--muted); margin-top: 2px; }
+  aside .edit {
+    margin-top: 14px; width: 100%; padding: 6px 12px; font-size: 13px; font-weight: 500;
+    background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
+  }
+
+  .card { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .card-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px; font: 12px/1 var(--mono);
+    border-bottom: 1px solid var(--line); color: var(--muted);
+  }
+  .card-head b { color: inherit; font-weight: 600; }
+  .card-head .pencil { margin-left: auto; opacity: .55; }
+  .card-body { padding: 20px 22px 26px; font-size: 15px; line-height: 1.55; }
+  .card-body img.hero { width: 100%; display: block; border-radius: 2px; margin-bottom: 20px; }
+  .card-body p { margin: 0 0 14px; }
+  .card-body p:last-child { margin-bottom: 0; }
+
+  details { margin-bottom: 12px; }
+  details:last-of-type { margin-bottom: 18px; }
+  summary { cursor: pointer; font-size: 15px; padding: 2px 0; }
+  summary::marker { color: var(--muted); }
+  details > *:not(summary) { margin-top: 10px; }
+  .card-body ul { margin: 8px 0 0; padding-left: 22px; }
+  .card-body li { margin-bottom: 4px; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .foot { text-align: right; margin-top: 18px; font-size: 12px; color: var(--muted); }
+  .foot b { color: inherit; }
+
+  .note { max-width: 1860px; margin: 22px auto 0; font-size: 12.5px; color: #8b949e; line-height: 1.6; }
+  .note code { font-family: var(--mono); color: #c9d1d9; }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>PROJECT EXIT</h1>
+  <p>preview of github.com/cha0312-dev — 880px README column @ 1472px source</p>
+</div>
+
+<div class="grid">
+
+  <!-- DARK -->
+  <section class="panel dark">
+    <span class="tag">dark</span>
+    <div class="profile">
+      <aside>
+        <img class="avatar" src="https://avatars.githubusercontent.com/u/164816687?v=4" alt="avatar">
+        <h2>wopwop</h2>
+        <div class="handle">cha0312-dev</div>
+        <button class="edit">Edit profile</button>
+      </aside>
+      <main class="card">
+        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">✎</span></div>
+        <div class="card-body">
+          <img class="hero" src="assets/hero-dark.png" alt="dithered hands">
+
+          <details open>
+            <summary><b>PROJECT EXIT</b></summary>
+            <p>I'm <b>wopwop</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
+            <p><b>PHP + MySQL</b> on XAMPP, <b>Flutter + Firebase</b> when the idea earns it, and <b>static sites</b> when it doesn't deserve more than that.</p>
+          </details>
+
+          <details open>
+            <summary><b>On the shelf</b></summary>
+            <ul>
+              <li><a href="#"><b>RentGo</b></a> — rental app, Flutter + Firebase</li>
+              <li><a href="#"><b>School Portal</b></a> — grades, attendance, fees. PHP + MySQL</li>
+              <li><a href="#"><b>Dink Courts</b></a> — pickleball court booking, PHP + MySQL</li>
+              <li><a href="#"><b>Tetris</b></a> — rebuilt four times, still counting</li>
+              <li><a href="#"><b>Aurora Coffee</b></a> — a café site that is 80% atmosphere</li>
+              <li><a href="#"><b>Portfolio</b></a> — where the rest of it lives</li>
+            </ul>
+          </details>
+
+          <details open>
+            <summary><b>Fun facts</b></summary>
+            <ul>
+              <li>I've rebuilt the same Tetris at least four times.</li>
+              <li>My café site has better atmosphere than the café.</li>
+              <li>Pickleball turned out to be a better brief than most briefs.</li>
+              <li>I debug best at 2am and regret it by 8am.</li>
+            </ul>
+          </details>
+
+          <div class="foot"><b>wopwop</b> · portfolio · github</div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- LIGHT -->
+  <section class="panel light">
+    <span class="tag">light</span>
+    <div class="profile">
+      <aside>
+        <img class="avatar" src="https://avatars.githubusercontent.com/u/164816687?v=4" alt="avatar">
+        <h2>wopwop</h2>
+        <div class="handle">cha0312-dev</div>
+        <button class="edit">Edit profile</button>
+      </aside>
+      <main class="card">
+        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">✎</span></div>
+        <div class="card-body">
+          <img class="hero" src="assets/hero-light.png" alt="dithered hands">
+
+          <details open>
+            <summary><b>PROJECT EXIT</b></summary>
+            <p>I'm <b>wopwop</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
+            <p><b>PHP + MySQL</b> on XAMPP, <b>Flutter + Firebase</b> when the idea earns it, and <b>static sites</b> when it doesn't deserve more than that.</p>
+          </details>
+
+          <details open>
+            <summary><b>On the shelf</b></summary>
+            <ul>
+              <li><a href="#"><b>RentGo</b></a> — rental app, Flutter + Firebase</li>
+              <li><a href="#"><b>School Portal</b></a> — grades, attendance, fees. PHP + MySQL</li>
+              <li><a href="#"><b>Dink Courts</b></a> — pickleball court booking, PHP + MySQL</li>
+              <li><a href="#"><b>Tetris</b></a> — rebuilt four times, still counting</li>
+              <li><a href="#"><b>Aurora Coffee</b></a> — a café site that is 80% atmosphere</li>
+              <li><a href="#"><b>Portfolio</b></a> — where the rest of it lives</li>
+            </ul>
+          </details>
+
+          <details open>
+            <summary><b>Fun facts</b></summary>
+            <ul>
+              <li>I've rebuilt the same Tetris at least four times.</li>
+              <li>My café site has better atmosphere than the café.</li>
+              <li>Pickleball turned out to be a better brief than most briefs.</li>
+              <li>I debug best at 2am and regret it by 8am.</li>
+            </ul>
+          </details>
+
+          <div class="foot"><b>wopwop</b> · portfolio · github</div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+</div>
+
+<div class="note">
+  This page forces each theme so you can compare them side by side. On GitHub the swap is automatic:
+  <code>&lt;picture&gt;</code> + <code>prefers-color-scheme</code> picks <code>hero-dark.png</code> or <code>hero-light.png</code>
+  based on the viewer's system setting, not GitHub's theme toggle. Both versions carry a solid background
+  (<code>#0d1117</code> / <code>#ffffff</code>) so a mismatch never leaves a blank rectangle.
+</div>
+
+</body>
+</html>
