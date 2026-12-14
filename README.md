@@ -1,9 +1,5 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)"  srcset="assets/hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
-  <img src="assets/hero-light.png" width="100%"
-       alt="One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT">
-</picture>
+![One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT](assets/hero-dark.png#gh-dark-mode-only)
+![One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT](assets/hero-light.png#gh-light-mode-only)
 
 <details open>
 <summary><b>PROJECT EXIT</b></summary>
