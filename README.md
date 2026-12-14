@@ -4,11 +4,11 @@
 <img src="assets/reference-dark.png" width="300" align="left"
      alt="Three offset frames in one-bit dither: marbled texture, a pair of eyes, marbled texture">
 
-**PROJECT EXIT** — small things, finished.
+### Small things, finished.
 
 I'm **wopwop** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
 
-**PHP + MySQL** on XAMPP, **Flutter + Firebase** when the idea earns it, and **static sites** when it doesn't deserve more than that.
+<kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>XAMPP</kbd> <kbd>Flutter</kbd> <kbd>Firebase</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd>
 
 <br><br>
 
