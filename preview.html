@@ -47,11 +47,14 @@
   .card-head b { color: inherit; font-weight: 600; }
   .card-head .pencil { margin-left: auto; opacity: .55; }
   .card-body { padding: 20px 22px 26px; font-size: 15px; line-height: 1.55; }
-  .card-body img { width: 100%; display: block; border-radius: 2px; }
-  .card-body img + img { margin-top: 18px; }
+  .card-body img.hero { width: 100%; display: block; border-radius: 2px; margin-bottom: 10px; }
+  .card-body img.side { float: left; width: 300px; margin: 0 20px 8px 0; border-radius: 2px; }
+  .card-body p { margin: 0 0 14px; }
+  .card-body p:last-child { margin-bottom: 0; }
+  .clear { clear: both; height: 22px; }
   a { color: var(--link); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  .foot { text-align: right; margin-top: 18px; font-size: 12px; color: var(--muted); }
+  .foot { text-align: right; margin-top: 0; font-size: 12px; color: var(--muted); }
   .foot b { color: inherit; }
 
   .note { max-width: 1860px; margin: 22px auto 0; font-size: 12.5px; color: #8b949e; line-height: 1.6; }
@@ -62,7 +65,7 @@
 
 <div class="top">
   <h1>PROJECT EXIT</h1>
-  <p>preview of github.com/cha0312-dev — same two images render in both themes (no theme switching)</p>
+  <p>preview of github.com/cha0312-dev — reference board floats left at 300px, text wraps to its right</p>
 </div>
 
 <div class="grid">
@@ -80,8 +83,12 @@
       <main class="card">
         <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">✎</span></div>
         <div class="card-body">
-          <img src="assets/hero-dark.png" alt="dithered hands">
-          <img src="assets/reference-dark.png" alt="dithered reference strips">
+          <img class="hero" src="assets/hero-dark.png" alt="dithered hands">
+          <img class="side" src="assets/reference-dark.png" alt="dithered reference strips">
+          <p><b>PROJECT EXIT</b> — small things, finished.</p>
+          <p>I'm <b>wopwop</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
+          <p><b>PHP + MySQL</b> on XAMPP, <b>Flutter + Firebase</b> when the idea earns it, and <b>static sites</b> when it doesn't deserve more than that.</p>
+          <div class="clear"></div>
           <div class="foot"><b>wopwop</b> · portfolio · github</div>
         </div>
       </main>
@@ -101,8 +108,12 @@
       <main class="card">
         <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">✎</span></div>
         <div class="card-body">
-          <img src="assets/hero-dark.png" alt="dithered hands">
-          <img src="assets/reference-dark.png" alt="dithered reference strips">
+          <img class="hero" src="assets/hero-dark.png" alt="dithered hands">
+          <img class="side" src="assets/reference-dark.png" alt="dithered reference strips">
+          <p><b>PROJECT EXIT</b> — small things, finished.</p>
+          <p>I'm <b>wopwop</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
+          <p><b>PHP + MySQL</b> on XAMPP, <b>Flutter + Firebase</b> when the idea earns it, and <b>static sites</b> when it doesn't deserve more than that.</p>
+          <div class="clear"></div>
           <div class="foot"><b>wopwop</b> · portfolio · github</div>
         </div>
       </main>
@@ -112,9 +123,9 @@
 </div>
 
 <div class="note">
-  Both images sit on the same <code>#0d1117</code> ground with baked rounded corners, so on GitHub's dark theme
-  they melt into the page, and on the light theme they read as matching dark cards.
-  <code>hero-light.png</code> is kept in <code>assets/</code> but no longer referenced by the README.
+  On GitHub the left float comes from <code>&lt;img align="left" width="300"&gt;</code>; the text is ordinary Markdown
+  that wraps around it. Both images sit on the same <code>#0d1117</code> ground with baked rounded corners, so they
+  melt into the dark theme and read as matching dark cards on the light theme.
 </div>
 
 </body>
