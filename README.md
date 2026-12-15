@@ -1,8 +1,8 @@
 <img src="assets/hero-dark.png" width="100%"
      alt="One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT">
 
-<img src="assets/reference-dark.png" width="300" align="left"
-     alt="Three offset frames in one-bit dither: marbled texture, a pair of eyes, marbled texture">
+<img src="assets/side-art.jpg" width="300" align="left"
+     alt="Illustration of a dark-haired girl beside a red hannya mask">
 
 ### Small things, finished.
 
