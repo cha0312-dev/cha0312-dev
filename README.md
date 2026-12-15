@@ -12,7 +12,9 @@ I'm **Charly** — I build small things and finish them. Everything here is live
 
 <sub><samp>S&thinsp;T&thinsp;A&thinsp;C&thinsp;K</samp></sub>
 
-<kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>Typescript</kbd> <kbd>Python</kbd>
+<p>
+  <img src="assets/tech/php.svg" width="42" alt="PHP"> <img src="assets/tech/mysql.svg" width="42" alt="MySQL"> <img src="assets/tech/flutter.svg" width="42" alt="Flutter"> <img src="assets/tech/html5.svg" width="42" alt="HTML5"> <img src="assets/tech/css3.svg" width="42" alt="CSS3"> <img src="assets/tech/typescript.svg" width="42" alt="TypeScript"> <img src="assets/tech/python.svg" width="42" alt="Python">
+</p>
 
 <br clear="all"><br>
 
