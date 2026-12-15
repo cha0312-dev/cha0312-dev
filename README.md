@@ -14,6 +14,8 @@ I'm **Charly** — I build small things and finish them. Everything here is live
 
 <kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>Typescript</kbd> <kbd>Python</kbd>
 
+<img src="assets/stack-timeline.svg" width="470" alt="Tech stack timeline — PHP, MySQL, Flutter, TypeScript, Python, HTML & CSS with one-line notes">
+
 <br clear="all"><br>
 
 <sub><samp>C&thinsp;O&thinsp;N&thinsp;T&thinsp;R&thinsp;I&thinsp;B&thinsp;U&thinsp;T&thinsp;I&thinsp;O&thinsp;N&thinsp;S&nbsp;&nbsp;·&nbsp;&nbsp;1&thinsp;Y</samp></sub>
