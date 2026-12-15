@@ -27,8 +27,6 @@ I build small things and finish them. **PHP + MySQL**, **Flutter**, **TypeScript
 <a href="https://github.com/cha0312-dev/renta"><kbd>RENTGO</kbd></a>&nbsp; rental app — Flutter + Firebase<br>
 <a href="https://cha0312-dev.github.io/school_portal/"><kbd>SCHOOL PORTAL</kbd></a>&nbsp; grades, attendance, fees — PHP + MySQL<br>
 <a href="https://cha0312-dev.github.io/pickleball/"><kbd>DINK COURTS</kbd></a>&nbsp; pickleball court booking — PHP + MySQL<br>
-<a href="https://cha0312-dev.github.io/tetris-charly.dev/"><kbd>TETRIS</kbd></a>&nbsp; rebuilt four times, still counting<br>
-<a href="https://cha0312-dev.github.io/aurora_coffee/"><kbd>AURORA COFFEE</kbd></a>&nbsp; a café site that is 80% atmosphere<br>
 <a href="https://cha0312-dev.github.io/charl-portfolio/"><kbd>PORTFOLIO</kbd></a>&nbsp; where the rest of it lives
 
 <h2 align="center">Connect</h2>
