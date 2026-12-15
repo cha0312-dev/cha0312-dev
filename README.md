@@ -10,13 +10,13 @@
 
 I'm **Charly** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
 
+<br clear="all"><br>
+
 <p align="center"><sub><samp>S&thinsp;T&thinsp;A&thinsp;C&thinsp;K</samp></sub></p>
 
 <p align="center">
   <img src="assets/tech/php.svg" width="42" alt="PHP"> <img src="assets/tech/mysql.svg" width="42" alt="MySQL"> <img src="assets/tech/flutter.svg" width="42" alt="Flutter"> <img src="assets/tech/html5.svg" width="42" alt="HTML5"> <img src="assets/tech/css3.svg" width="42" alt="CSS3"> <img src="assets/tech/typescript.svg" width="42" alt="TypeScript"> <img src="assets/tech/python.svg" width="42" alt="Python">
 </p>
-
-<br clear="all"><br>
 
 <sub><samp>C&thinsp;O&thinsp;N&thinsp;T&thinsp;R&thinsp;I&thinsp;B&thinsp;U&thinsp;T&thinsp;I&thinsp;O&thinsp;N&thinsp;S&nbsp;&nbsp;·&nbsp;&nbsp;1&thinsp;Y</samp></sub>
 
