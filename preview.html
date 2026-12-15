@@ -2,79 +2,61 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>wopwop â€” profile preview</title>
+<title>wopwop — profile preview (Synax layout, pixel skin)</title>
 <style>
   :root { --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 32px 24px 64px;
-    background: #010409;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    color: #e6edf3;
-  }
-  .top { max-width: 1860px; margin: 0 auto 24px; display: flex; align-items: baseline; gap: 16px; }
-  .top h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  body { margin: 0; padding: 28px 24px 56px; background: #010409; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+  .top { max-width: 1900px; margin: 0 auto 20px; display: flex; align-items: baseline; gap: 14px; }
+  .top h1 { font-size: 15px; margin: 0; font-weight: 600; }
   .top p { margin: 0; font-size: 13px; color: #8b949e; }
-  .grid { max-width: 1860px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
-  @media (max-width: 1300px) { .grid { grid-template-columns: 1fr; } }
-
+  .grid { max-width: 1900px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1400px) { .grid { grid-template-columns: 1fr; } }
   .panel { border: 1px solid #30363d; border-radius: 12px; overflow: hidden; position: relative; }
-  .panel .tag {
-    position: absolute; top: 10px; right: 10px; z-index: 5;
-    font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-    padding: 5px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .55;
-  }
-  .dark  { background: #0d1117; color: #e6edf3; --muted:#8b949e; --line:#30363d; --link:#4493f8; }
-  .light { background: #ffffff; color: #1f2328; --muted:#59636e; --line:#d1d9e0; --link:#0969da; }
+  .panel .tag { position: absolute; top: 10px; right: 10px; z-index: 5; font: 600 10px/1 var(--mono);
+    letter-spacing: .14em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .5; }
+  .dark  { background: #0d1117; color: #e6edf3; --muted:#8b949e; --line:#30363d; --link:#4493f8; --kbd-bg: rgba(110,118,129,.17); }
+  .light { background: #ffffff; color: #1f2328; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --kbd-bg: rgba(175,184,193,.2); }
 
-  .profile { display: grid; grid-template-columns: 232px 1fr; gap: 24px; padding: 28px 24px 36px; }
+  .profile { display: grid; grid-template-columns: 220px 1fr; gap: 22px; padding: 24px 22px 32px; }
   @media (max-width: 760px) { .profile { grid-template-columns: 1fr; } }
-
-  aside .avatar { width: 168px; height: 168px; border-radius: 50%; display: block; }
-  aside h2 { font-size: 22px; font-weight: 600; margin: 14px 0 0; line-height: 1.25; }
-  aside .handle { font-size: 18px; font-weight: 300; color: var(--muted); margin-top: 2px; }
-  aside .edit {
-    margin-top: 14px; width: 100%; padding: 6px 12px; font-size: 13px; font-weight: 500;
-    background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
-  }
+  aside .avatar { width: 150px; height: 150px; border-radius: 50%; display: block; }
+  aside h2 { font-size: 21px; margin: 12px 0 0; }
+  aside .handle { font-size: 17px; font-weight: 300; color: var(--muted); }
+  aside .edit { margin-top: 12px; width: 100%; padding: 6px 12px; font-size: 13px; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; }
 
   .card { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .card-head {
-    display: flex; align-items: center; gap: 6px;
-    padding: 10px 14px; font: 12px/1 var(--mono);
-    border-bottom: 1px solid var(--line); color: var(--muted);
-  }
-  .card-head b { color: inherit; font-weight: 600; }
-  .card-head .pencil { margin-left: auto; opacity: .55; }
-  .card-body { padding: 20px 22px 26px; font-size: 15px; line-height: 1.55; }
-  .card-body img.hero { width: 100%; display: block; border-radius: 2px; margin-bottom: 10px; }
-  .card-body img.side { float: left; width: 300px; margin: 0 20px 8px 0; border-radius: 2px; }
-  .card-body img.ghost { float: right; width: 104px; margin: 16px 0 8px 18px; }
-  .card-body p { margin: 0 0 14px; }
-  .card-body h3 { font-size: 1.25em; font-weight: 600; margin: 4px 0 14px; }
-  .card-body .chips { margin-top: 2px; }
-  .card-body kbd {
-    display: inline-block; padding: 3px 6px; margin: 0 2px 4px 0;
-    font: 11px/11px var(--mono); vertical-align: middle;
-    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px;
-    background: color-mix(in srgb, currentColor 6%, transparent);
-  }
-  .card-body p:last-child { margin-bottom: 0; }
-  .clear { clear: both; height: 22px; }
-  a { color: var(--link); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .foot { text-align: right; margin-top: 0; font-size: 12px; color: var(--muted); }
-  .foot b { color: inherit; }
-
-  .note { max-width: 1860px; margin: 22px auto 0; font-size: 12.5px; color: #8b949e; line-height: 1.6; }
+  .card-head { padding: 10px 14px; font: 12px/1 var(--mono); color: var(--muted); border-bottom: 1px solid var(--line); }
+  .card-head b { color: inherit; }
+  .md { padding: 20px 26px 34px; font-size: 15px; line-height: 1.55; }
+  .md img { max-width: 100%; }
+  .md .banner { width: 100%; display: block; }
+  .md .center { text-align: center; }
+  .md .badges img { margin: 0 3px; vertical-align: middle; }
+  .md h2 { font-size: 1.5em; font-weight: 600; margin: 26px 0 16px; padding-bottom: .3em; border-bottom: 1px solid var(--line); text-align: center; line-height: 1.25; }
+  .md h3 { font-size: 1.25em; font-weight: 600; margin: 24px 0 16px; line-height: 1.25; }
+  .md h3 sub { font-size: .68em; font-weight: 400; color: var(--muted); vertical-align: baseline; }
+  .md p { margin: 0 0 16px; }
+  .md hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; height: 0; }
+  .md img.ghost { float: left; width: 128px; margin: 0 20px 8px 0; }
+  .md img.eyes { float: right; width: 330px; margin: 0 0 8px 20px; }
+  .md kbd { display: inline-block; padding: 3px 6px; font: 11px/11px var(--mono); vertical-align: middle;
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--kbd-bg); }
+  .md a { color: var(--link); text-decoration: none; }
+  .md a kbd { color: inherit; }
+  .md blockquote { margin: 0 0 16px; padding: 0 1em; color: var(--muted); border-left: .25em solid var(--line); }
+  .md blockquote p { margin: 0; }
+  .md .chart { width: 100%; display: block; }
+  .note { max-width: 1900px; margin: 20px auto 0; font-size: 12.5px; color: #8b949e; line-height: 1.6; }
   .note code { font-family: var(--mono); color: #c9d1d9; }
 </style>
 </head>
 <body>
 
 <div class="top">
-  <h1>PROJECT EXIT</h1>
-  <p>preview of github.com/cha0312-dev â€” reference board floats left at 300px, text wraps to its right</p>
+  <h1>wopwop — layout study</h1>
+  <p>Synax-style structure, pixel skin · side-by-side theme preview</p>
 </div>
 
 <div class="grid">
@@ -90,16 +72,43 @@
         <button class="edit">Edit profile</button>
       </aside>
       <main class="card">
-        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">âœŽ</span></div>
-        <div class="card-body">
-          <img class="hero" src="assets/hero-dark.png" alt="dithered hands">
-          <img class="side" src="assets/reference-dark.png" alt="dithered reference strips">
-          <img class="ghost" src="assets/ghost.svg" alt="animated pixel ghost loader">
-          <h3>Small things, finished.</h3>
-          <p>I'm <b>wopwop</b> â€” I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
-          <p class="chips"><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>XAMPP</kbd> <kbd>Flutter</kbd> <kbd>Firebase</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd></p>
-          <div class="clear"></div>
-          <div class="foot"><b>wopwop</b> Â· portfolio Â· github</div>
+        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b></div>
+        <div class="md">
+          <img class="banner" src="assets/banner.png" alt="banner">
+          <p class="center badges">
+            <a href="#"><img alt="followers" src="https://img.shields.io/github/followers/cha0312-dev?style=flat-square&label=FOLLOWERS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
+            <a href="#"><img alt="stars" src="https://img.shields.io/github/stars/cha0312-dev/charl-portfolio?style=flat-square&label=STARS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
+            <a href="#"><img alt="forks" src="https://img.shields.io/github/forks/cha0312-dev/charl-portfolio?style=flat-square&label=FORKS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
+          </p>
+
+          <h2>Know About Me</h2>
+          <img class="ghost" src="assets/ghost.svg" alt="ghost">
+          <p><b>Hey there! I'm Charly</b></p>
+          <p>I build small things and finish them. <b>PHP + MySQL</b>, <b>Flutter</b>, <b>TypeScript</b> and <b>Python</b> are what I reach for — and <b>static sites</b> when the idea doesn't deserve more than that. Everything here is live, so you can click instead of taking my word for it.</p>
+          <p><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>TypeScript</kbd> <kbd>Python</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd></p>
+
+          <hr>
+          <h3>Top Projects <sub>(small things, actually finished)</sub></h3>
+          <img class="eyes" src="assets/sticker-eyes.png" alt="eyes sticker">
+          <p>
+            <a href="#"><kbd>RENTGO</kbd></a>&nbsp; rental app — Flutter + Firebase<br>
+            <a href="#"><kbd>SCHOOL PORTAL</kbd></a>&nbsp; grades, attendance, fees — PHP + MySQL<br>
+            <a href="#"><kbd>DINK COURTS</kbd></a>&nbsp; pickleball court booking — PHP + MySQL<br>
+            <a href="#"><kbd>TETRIS</kbd></a>&nbsp; rebuilt four times, still counting<br>
+            <a href="#"><kbd>AURORA COFFEE</kbd></a>&nbsp; a café site that is 80% atmosphere<br>
+            <a href="#"><kbd>PORTFOLIO</kbd></a>&nbsp; where the rest of it lives
+          </p>
+
+          <h2>Connect</h2>
+          <p class="center">
+            <a href="#"><img src="https://img.shields.io/badge/GITHUB-000000?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+            <a href="#"><img src="https://img.shields.io/badge/PORTFOLIO-000000?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio"></a>
+          </p>
+          <blockquote><p>Done is a feature. I ship small things, then leave them online long enough to be judged.</p></blockquote>
+          <blockquote><p>Every project here started as “this will take a weekend.”</p></blockquote>
+
+          <h2>Contribution</h2>
+          <p><img class="chart" src="assets/contribution.svg" alt="contribution graph"></p>
         </div>
       </main>
     </div>
@@ -116,16 +125,43 @@
         <button class="edit">Edit profile</button>
       </aside>
       <main class="card">
-        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">âœŽ</span></div>
-        <div class="card-body">
-          <img class="hero" src="assets/hero-dark.png" alt="dithered hands">
-          <img class="side" src="assets/reference-dark.png" alt="dithered reference strips">
-          <img class="ghost" src="assets/ghost.svg" alt="animated pixel ghost loader">
-          <h3>Small things, finished.</h3>
-          <p>I'm <b>wopwop</b> â€” I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
-          <p class="chips"><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>XAMPP</kbd> <kbd>Flutter</kbd> <kbd>Firebase</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd></p>
-          <div class="clear"></div>
-          <div class="foot"><b>wopwop</b> Â· portfolio Â· github</div>
+        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b></div>
+        <div class="md">
+          <img class="banner" src="assets/banner.png" alt="banner">
+          <p class="center badges">
+            <a href="#"><img alt="followers" src="https://img.shields.io/github/followers/cha0312-dev?style=flat-square&label=FOLLOWERS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
+            <a href="#"><img alt="stars" src="https://img.shields.io/github/stars/cha0312-dev/charl-portfolio?style=flat-square&label=STARS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
+            <a href="#"><img alt="forks" src="https://img.shields.io/github/forks/cha0312-dev/charl-portfolio?style=flat-square&label=FORKS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
+          </p>
+
+          <h2>Know About Me</h2>
+          <img class="ghost" src="assets/ghost.svg" alt="ghost">
+          <p><b>Hey there! I'm Charly</b></p>
+          <p>I build small things and finish them. <b>PHP + MySQL</b>, <b>Flutter</b>, <b>TypeScript</b> and <b>Python</b> are what I reach for — and <b>static sites</b> when the idea doesn't deserve more than that. Everything here is live, so you can click instead of taking my word for it.</p>
+          <p><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>TypeScript</kbd> <kbd>Python</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd></p>
+
+          <hr>
+          <h3>Top Projects <sub>(small things, actually finished)</sub></h3>
+          <img class="eyes" src="assets/sticker-eyes.png" alt="eyes sticker">
+          <p>
+            <a href="#"><kbd>RENTGO</kbd></a>&nbsp; rental app — Flutter + Firebase<br>
+            <a href="#"><kbd>SCHOOL PORTAL</kbd></a>&nbsp; grades, attendance, fees — PHP + MySQL<br>
+            <a href="#"><kbd>DINK COURTS</kbd></a>&nbsp; pickleball court booking — PHP + MySQL<br>
+            <a href="#"><kbd>TETRIS</kbd></a>&nbsp; rebuilt four times, still counting<br>
+            <a href="#"><kbd>AURORA COFFEE</kbd></a>&nbsp; a café site that is 80% atmosphere<br>
+            <a href="#"><kbd>PORTFOLIO</kbd></a>&nbsp; where the rest of it lives
+          </p>
+
+          <h2>Connect</h2>
+          <p class="center">
+            <a href="#"><img src="https://img.shields.io/badge/GITHUB-000000?style=flat-square&logo=github&logoColor=white" alt="GitHub"></a>
+            <a href="#"><img src="https://img.shields.io/badge/PORTFOLIO-000000?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio"></a>
+          </p>
+          <blockquote><p>Done is a feature. I ship small things, then leave them online long enough to be judged.</p></blockquote>
+          <blockquote><p>Every project here started as “this will take a weekend.”</p></blockquote>
+
+          <h2>Contribution</h2>
+          <p><img class="chart" src="assets/contribution.svg" alt="contribution graph"></p>
         </div>
       </main>
     </div>
@@ -134,9 +170,8 @@
 </div>
 
 <div class="note">
-  On GitHub the left float comes from <code>&lt;img align="left" width="300"&gt;</code>; the text is ordinary Markdown
-  that wraps around it. Both images sit on the same <code>#0d1117</code> ground with baked rounded corners, so they
-  melt into the dark theme and read as matching dark cards on the light theme.
+  Layout: white pixel banner → stat pills → <code>Know About Me</code> (ghost sticker + text) → <code>Top Projects</code> (chips + eyes sticker) →
+  <code>Connect</code> (pills + quotes) → <code>Contribution</code> (self-generated <code>assets/contribution.svg</code>).
 </div>
 
 </body>
