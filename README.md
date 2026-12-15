@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner-wave.jpg" width="100%" alt="Grayscale Great Wave woodblock print — cresting wave and full moon, full artwork with an ambient blurred backdrop">
+  <img src="assets/banner-blossom.jpg" width="100%" alt="Black-and-white cherry blossom illustration on a black background">
 </p>
 
 <p align="center">
