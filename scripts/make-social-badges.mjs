@@ -1,6 +1,6 @@
-// Builds the four "FIND ME" social badges: assets/social/{github,linkedin,gmail,portfolio}.svg
-// Style: duotone ring badge (red ring, coral glyph) + tracked mono caption, same language as the
-// STATISTICS icon badges. No dependencies. Run: node scripts/make-social-badges.mjs
+// Builds the four "FIND ME" social pills: assets/social/{github,linkedin,gmail,portfolio}.svg
+// Each pill is a single horizontal line: ring icon + tracked mono label, dark rounded capsule.
+// No dependencies. Run: node scripts/make-social-badges.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
@@ -13,10 +13,17 @@ const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const RING = "#ff3b30";
 const GLYPH = "#f3a89c";
 const INK = "#7c231e";
-const CAPTION = "#8b949e";
+const LABEL = "#c9d1d9";
+const PILL_BG = "#11161d";
+const PILL_LINE = "#30363d";
 
-const W = 116, H = 82;
-const CX = 58, CY = 32, R = 24;
+const H = 40;
+const CX = 24, CY = H / 2, R = 12.5;
+const TEXT_X = 44;
+const TEXT_FS = 11;
+const TEXT_LS = 1;
+const PAD_R = 12;
+const GLYPH_BOX = 14;
 
 async function fetchIcon(url) {
   const r = await fetch(url);
@@ -26,26 +33,23 @@ async function fetchIcon(url) {
   return (m ? m[1] : t).trim();
 }
 
-// GitHub mark (Devicon, recoloured coral)
 const ghInner = (await fetchIcon("https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"))
   .replace(/fill="#[0-9a-fA-F]{3,6}"/g, `fill="${GLYPH}"`);
-const ghGlyph = `<g transform="translate(${CX - 14} ${CY - 14}) scale(${28 / 128})">${ghInner}</g>`;
+const ghGlyph = `<g transform="translate(${CX - GLYPH_BOX / 2} ${CY - GLYPH_BOX / 2}) scale(${GLYPH_BOX / 128})">${ghInner}</g>`;
 
-// LinkedIn mark (Devicon): coral rounded square, ink "in"
 const liInner = (await fetchIcon("https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linkedin/linkedin-original.svg"))
   .replace(/fill="#0076b2"/gi, `fill="${GLYPH}"`)
   .replace(/fill="#fff"/gi, `fill="${INK}"`);
-const liGlyph = `<g transform="translate(${CX - 15} ${CY - 15}) scale(${30 / 128})">${liInner}</g>`;
+const liGlyph = `<g transform="translate(${CX - 7.5} ${CY - 7.5}) scale(${15 / 128})">${liInner}</g>`;
 
-// hand-drawn line glyphs
-const mailGlyph = `<g fill="none" stroke="${GLYPH}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(${CX} ${CY})">
-  <rect x="-11.5" y="-8" width="23" height="16" rx="2.4"/>
-  <polyline points="-11.5,-7.4 0,2.4 11.5,-7.4"/>
+const mailGlyph = `<g fill="none" stroke="${GLYPH}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(${CX} ${CY})">
+  <rect x="-7.5" y="-5" width="15" height="10" rx="1.8"/>
+  <polyline points="-7.5,-4.6 0,1.4 7.5,-4.6"/>
 </g>`;
-const globeGlyph = `<g fill="none" stroke="${GLYPH}" stroke-width="2" stroke-linecap="round" transform="translate(${CX} ${CY})">
-  <circle r="11"/>
-  <ellipse rx="4.8" ry="11"/>
-  <line x1="-11" y1="0" x2="11" y2="0"/>
+const globeGlyph = `<g fill="none" stroke="${GLYPH}" stroke-width="1.7" stroke-linecap="round" transform="translate(${CX} ${CY})">
+  <circle r="7.2"/>
+  <ellipse rx="3.1" ry="7.2"/>
+  <line x1="-7.2" y1="0" x2="7.2" y2="0"/>
 </g>`;
 
 const badges = [
@@ -56,12 +60,15 @@ const badges = [
 ];
 
 for (const b of badges) {
+  const textW = b.caption.length * (TEXT_FS * 0.62 + TEXT_LS);
+  const W = Math.ceil(TEXT_X + textW + PAD_R);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${b.caption}">
-  <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${RING}" stroke-opacity="0.62" stroke-width="2.4"/>
+  <rect x="0.6" y="0.6" width="${W - 1.2}" height="${H - 1.2}" rx="${(H - 1.2) / 2}" fill="${PILL_BG}" stroke="${PILL_LINE}" stroke-width="1.2"/>
+  <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="${RING}" stroke-opacity="0.65" stroke-width="2"/>
   ${b.glyph}
-  <text x="${CX}" y="${H - 9}" text-anchor="middle" font-family="${MONO}" font-size="12.5" letter-spacing="1.6" fill="${CAPTION}">${b.caption}</text>
+  <text x="${TEXT_X}" y="${CY + 4}" font-family="${MONO}" font-size="${TEXT_FS}" letter-spacing="${TEXT_LS}" fill="${LABEL}">${b.caption}</text>
 </svg>
 `;
   writeFileSync(resolve(outDir, `${b.file}.svg`), svg, "utf8");
-  console.log(`wrote assets/social/${b.file}.svg (${svg.length} bytes)`);
+  console.log(`wrote assets/social/${b.file}.svg (${svg.length} bytes, ${W}x${H})`);
 }
