@@ -1,4 +1,4 @@
-<img src="assets/hero-blossom-red.png" width="100%"
+<img src="assets/hero-blossom-crop.png" width="100%"
      alt="Colour pixel-art of red almond blossoms on branches, cut out on a transparent background">
 
 <img src="assets/side-art-cutout.png" width="320" align="left"
