@@ -1,4 +1,4 @@
-<img src="assets/banner.png" width="100%" alt="wopwop! — black pixel wordmark and a dithered pixel portrait on a white banner">
+<img src="assets/hero-wave.jpg" width="100%" alt="Grayscale Great Wave woodblock print — cresting waves, boats and a full moon">
 
 <p align="center">
   <a href="https://github.com/cha0312-dev"><img alt="followers" src="https://img.shields.io/github/followers/cha0312-dev?style=flat-square&label=FOLLOWERS&labelColor=000000&color=000000&logo=github&logoColor=ffffff"></a>
