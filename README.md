@@ -1,5 +1,5 @@
-<img src="assets/hero-dark.png" width="100%"
-     alt="One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT">
+<img src="assets/hero-blossom.png" width="100%"
+     alt="Colour pixel-art of almond blossom branches on a deep red ground">
 
 <img src="assets/side-art-cutout.png" width="320" align="left"
      alt="Pixel-art cutout of a dark-haired girl beside a red hannya mask, with a light pixel outline">
