@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero-wave.jpg" width="100%" alt="Grayscale Great Wave woodblock print — cresting waves, boats and a full moon">
+  <img src="assets/banner-wave.jpg" width="100%" alt="Grayscale Great Wave woodblock print — cresting wave and full moon, full artwork with an ambient blurred backdrop">
 </p>
 
 <p align="center">
