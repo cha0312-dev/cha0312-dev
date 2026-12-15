@@ -104,7 +104,93 @@ tabs.forEach((t, i) => {
   tabSvg += `<text x="${tx.toFixed(1)}" y="${tabY}" text-anchor="${anchor}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" font-weight="700" letter-spacing="1.5" fill="${isActive ? "#f0f6fc" : "#7d8590"}">${t}</text>`;
 });
 
+// ---------- hover tour: simulated hover (crosshair + dot + value tooltip), loops through key points ----------
+function buildStops(vals) {
+  const n = vals.length;
+  const runs = [];
+  let s = -1;
+  for (let i = 0; i < n; i++) {
+    const active = vals[i] > 0.01;
+    if (active && s < 0) s = i;
+    if ((!active || i === n - 1) && s >= 0) {
+      const end = active ? i : i - 1;
+      let peak = s;
+      for (let j = s; j <= end; j++) if (vals[j] > vals[peak]) peak = j;
+      runs.push({ start: s, end, peak });
+      s = -1;
+    }
+  }
+  const picked = new Map(); // idx -> priority
+  const add = (idx, pr) => { if (idx < 0 || idx >= n) return; if (!picked.has(idx) || picked.get(idx) < pr) picked.set(idx, pr); };
+  for (const f of [0.16, 0.42, 0.70]) {
+    const idx = Math.round((n - 1) * f);
+    if (vals[idx] < 0.05) add(idx, 1);
+  }
+  const big = runs.filter((r) => vals[r.peak] >= 0.4);
+  for (const r of big) {
+    add(r.peak, 5);
+    for (let j = r.start; j < r.peak; j++) if (vals[j] >= 0.4 * vals[r.peak]) { add(j, 3); break; }
+  }
+  for (let k = 0; k + 1 < big.length; k++) {
+    const a = big[k].peak, b = big[k + 1].peak;
+    let best = -1, bv = Infinity;
+    for (let j = a + 2; j <= b - 2; j++) if (vals[j] < bv) { bv = vals[j]; best = j; }
+    if (best >= 0) add(best, 2);
+  }
+  add(n - 1, 4);
+  const list = [...picked.entries()].sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const [idx, pr] of list) {
+    if (out.length && idx - out[out.length - 1].idx < 5 && pr < 5) {
+      if (pr > out[out.length - 1].pr) out[out.length - 1] = { idx, pr };
+      continue;
+    }
+    out.push({ idx, pr });
+  }
+  while (out.length > 12) {
+    let drop = -1, lowPr = 99;
+    for (let i = 0; i < out.length; i++) {
+      if (out[i].pr >= 5 || out[i].idx === n - 1) continue;
+      if (out[i].pr < lowPr) { lowPr = out[i].pr; drop = i; }
+    }
+    if (drop < 0) break;
+    out.splice(drop, 1);
+  }
+  return out.map((o) => o.idx);
+}
+
+const stopIdx = buildStops(values);
+const SLOT = 1.4; // seconds each point stays highlighted
+const CYCLE = stopIdx.length * SLOT;
+const pctVisible = 100 / stopIdx.length;
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+let tourSvg = "";
+stopIdx.forEach((idx, k) => {
+  const x = xAt(idx);
+  const y = yAt(values[idx]);
+  const v = values[idx].toFixed(2);
+  const mm = labels[idx].slice(5, 7), dd = labels[idx].slice(8, 10);
+  const dateStr = `${MONTHS[Number(mm) - 1]} ${Number(dd)}`;
+  const tw = 178, th = 62;
+  let bx = x + 16;
+  if (bx + tw > x1 - 4) bx = x - 16 - tw;
+  bx = Math.max(x0 + 4, Math.min(bx, x1 - tw - 4));
+  const by = Math.max(yTop - 4, Math.min(y - th - 16, yBot - th - 4));
+  tourSvg += `<g class="stop" style="animation-delay:${(k * SLOT).toFixed(2)}s">` +
+    `<line x1="${x.toFixed(1)}" y1="${yTop - 8}" x2="${x.toFixed(1)}" y2="${yBot}" stroke="#ffffff" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="4 5"/>` +
+    `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="none" stroke="#ff3b30" stroke-opacity="0.35" stroke-width="1.5"/>` +
+    `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#ff3b30" stroke="#0d1117" stroke-width="2"/>` +
+    `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${tw}" height="${th}" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>` +
+    `<text x="${(bx + 16).toFixed(1)}" y="${(by + 29).toFixed(1)}" font-family="${MONO}" font-size="23" font-weight="700" fill="#f0f6fc">${v}</text>` +
+    `<text x="${(bx + 16).toFixed(1)}" y="${(by + 49).toFixed(1)}" font-family="${MONO}" font-size="13" letter-spacing="1" fill="#8b949e">${dateStr} · 7D AVG</text>` +
+    `</g>`;
+});
+
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Contribution activity chart — 7-day rolling average over the last year">
+  <style>
+    .stop { opacity: 0; animation: stopfade ${CYCLE.toFixed(2)}s linear infinite; }
+    @keyframes stopfade { 0%, ${(pctVisible - 0.05).toFixed(2)}% { opacity: 1; } ${pctVisible.toFixed(2)}%, 100% { opacity: 0; } }
+  </style>
   <defs>
     <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#e0312b" stop-opacity="0.58"/>
@@ -127,9 +213,10 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
     <path d="${line}" fill="none" stroke="#ff3b30" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
   </g>
   ${xlabels}
+  ${tourSvg}
 </svg>
 `;
 
 writeFileSync(outFile, svg, "utf8");
 const last = values[values.length - 1];
-console.log(`wrote ${outFile} (${svg.length} bytes) - ${values.length} days, max avg ${rawMax.toFixed(2)}, yMax ${yMax}, last ${last.toFixed(2)}`);
+console.log(`wrote ${outFile} (${svg.length} bytes) - ${values.length} days, max avg ${rawMax.toFixed(2)}, yMax ${yMax}, last ${last.toFixed(2)}, tour stops ${stopIdx.length} (${stopIdx.map((i) => labels[i]).join(", ")})`);
