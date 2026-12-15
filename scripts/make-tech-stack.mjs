@@ -1,19 +1,41 @@
 // Builds assets/tech-stack.svg — a dark card with a tracked "TECH STACK" header, the seven original
 // Devicon logos (inlined, ids namespaced) and their names. No dependencies.
 // Run: node scripts/make-tech-stack.mjs
+// Optional env: STYLE=duotone|tiles (default duotone), OUT_FILE=assets/...
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const outFile = resolve(root, "assets/tech-stack.svg");
+const STYLE = process.env.STYLE || "duotone"; // "brand" | "duotone" | "tiles"
+const outFile = process.env.OUT_FILE ? resolve(root, process.env.OUT_FILE) : resolve(root, "assets/tech-stack.svg");
 
 const W = 1200, H = 192;
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const ICON = 48;
+const ICON_TILE = 40;
 const SPACING = 108;
 const ROW_Y = 102;
 const NAME_Y = ROW_Y + ICON / 2 + 28;
+
+// duotone ramp (deep red -> red -> coral -> cream), matched to the hannya cutout / blossom hero
+const RAMP = ["#7c231e", "#d0392f", "#f3a89c", "#f6e7da"].map((hx) => {
+  const r = parseInt(hx.slice(1, 3), 16), g = parseInt(hx.slice(3, 5), 16), b = parseInt(hx.slice(5, 7), 16);
+  return { hx, y: 0.2126 * r + 0.7152 * g + 0.0722 * b };
+});
+function normHex(h) {
+  h = h.toLowerCase();
+  if (h.length === 4) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+  return h;
+}
+function mapDuo(h) {
+  h = normHex(h);
+  const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16);
+  const y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  let best = RAMP[0], bd = 1e9;
+  for (const c of RAMP) { const d = Math.abs(y - c.y); if (d < bd) { bd = d; best = c; } }
+  return best.hx;
+}
 
 const stack = [
   { key: "php", label: "PHP" },
@@ -33,17 +55,24 @@ function inlineIcon(key) {
   inner = inner.replace(/id="([^"]+)"/g, (_, id) => `id="${key}-${id}"`);
   inner = inner.replace(/url\(#([^)]+)\)/g, (_, id) => `url(#${key}-${id})`);
   inner = inner.replace(/href="#([^"]+)"/g, (_, id) => `href="#${key}-${id}"`);
+  if (STYLE === "duotone") {
+    inner = inner.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, (h) => mapDuo(h));
+  }
   return inner.trim();
 }
 
 const cx = W / 2;
 const startX = cx - ((stack.length - 1) * SPACING) / 2;
-const scale = ICON / 128;
+const iconSize = STYLE === "tiles" ? ICON_TILE : ICON;
+const scale = iconSize / 128;
 
 let icons = "";
 stack.forEach((s, i) => {
   const x = startX + i * SPACING;
-  icons += `<g transform="translate(${(x - ICON / 2).toFixed(1)} ${(ROW_Y - ICON / 2).toFixed(1)}) scale(${scale})">${inlineIcon(s.key)}</g>` +
+  if (STYLE === "tiles") {
+    icons += `<rect x="${(x - 31).toFixed(1)}" y="${(ROW_Y - 31).toFixed(1)}" width="62" height="62" rx="15" fill="#11161d" stroke="#30363d" stroke-width="1.2"/>`;
+  }
+  icons += `<g transform="translate(${(x - iconSize / 2).toFixed(1)} ${(ROW_Y - iconSize / 2).toFixed(1)}) scale(${scale})">${inlineIcon(s.key)}</g>` +
     `<text x="${x.toFixed(1)}" y="${NAME_Y}" text-anchor="middle" font-family="${MONO}" font-size="16" letter-spacing="1.1" fill="#8b949e">${s.label}</text>`;
 });
 
@@ -67,4 +96,4 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" wid
 `;
 
 writeFileSync(outFile, svg, "utf8");
-console.log(`wrote ${outFile} (${svg.length} bytes) - ${stack.length} icons, ${W}x${H}`);
+console.log(`wrote ${outFile} (${svg.length} bytes) - style=${STYLE}, ${stack.length} icons, ${W}x${H}`);
