@@ -1,4 +1,4 @@
-name: Refresh contribution chart
+name: Refresh contribution chart & stats
 
 on:
   schedule:
@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "scripts/update-contributions.mjs"
+      - "scripts/update-stats.mjs"
       - ".github/workflows/contributions.yml"
 
 permissions:
@@ -20,16 +21,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Regenerate assets/contribution-chart.svg
+      - name: Regenerate contribution chart
         run: node scripts/update-contributions.mjs
+      - name: Regenerate statistics card
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/update-stats.mjs
       - name: Commit if changed
         run: |
-          if git diff --quiet -- assets/contribution-chart.svg; then
-            echo "contribution chart unchanged"
+          if git diff --quiet -- assets/contribution-chart.svg assets/stats-card.svg; then
+            echo "chart and stats unchanged"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/contribution-chart.svg
-          git commit -m "chore: refresh contribution chart"
+          git add assets/contribution-chart.svg assets/stats-card.svg
+          git commit -m "chore: refresh contribution chart & stats"
           git push
