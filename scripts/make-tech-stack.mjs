@@ -8,12 +8,12 @@ import { dirname, resolve } from "node:path";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outFile = resolve(root, "assets/tech-stack.svg");
 
-const W = 1200, H = 216;
+const W = 1200, H = 192;
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-const ICON = 64;
-const SPACING = 134;
-const ROW_Y = 110;
-const NAME_Y = ROW_Y + ICON / 2 + 30;
+const ICON = 48;
+const SPACING = 108;
+const ROW_Y = 102;
+const NAME_Y = ROW_Y + ICON / 2 + 28;
 
 const stack = [
   { key: "php", label: "PHP" },
@@ -44,7 +44,7 @@ let icons = "";
 stack.forEach((s, i) => {
   const x = startX + i * SPACING;
   icons += `<g transform="translate(${(x - ICON / 2).toFixed(1)} ${(ROW_Y - ICON / 2).toFixed(1)}) scale(${scale})">${inlineIcon(s.key)}</g>` +
-    `<text x="${x.toFixed(1)}" y="${NAME_Y}" text-anchor="middle" font-family="${MONO}" font-size="17" letter-spacing="1.2" fill="#8b949e">${s.label}</text>`;
+    `<text x="${x.toFixed(1)}" y="${NAME_Y}" text-anchor="middle" font-family="${MONO}" font-size="16" letter-spacing="1.1" fill="#8b949e">${s.label}</text>`;
 });
 
 const HEAD_Y = 44;
