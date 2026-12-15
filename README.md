@@ -10,9 +10,9 @@
 
 I'm **Charly** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
 
-<sub><samp>S&thinsp;T&thinsp;A&thinsp;C&thinsp;K</samp></sub>
+<p align="center"><sub><samp>S&thinsp;T&thinsp;A&thinsp;C&thinsp;K</samp></sub></p>
 
-<p>
+<p align="center">
   <img src="assets/tech/php.svg" width="42" alt="PHP"> <img src="assets/tech/mysql.svg" width="42" alt="MySQL"> <img src="assets/tech/flutter.svg" width="42" alt="Flutter"> <img src="assets/tech/html5.svg" width="42" alt="HTML5"> <img src="assets/tech/css3.svg" width="42" alt="CSS3"> <img src="assets/tech/typescript.svg" width="42" alt="TypeScript"> <img src="assets/tech/python.svg" width="42" alt="Python">
 </p>
 
