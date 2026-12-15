@@ -4,7 +4,7 @@
 <img src="assets/reference-dark.png" width="300" align="left"
      alt="Three offset frames in one-bit dither: marbled texture, a pair of eyes, marbled texture">
 
-<img src="assets/ghost.svg" width="88" align="right" alt="Animated pixel ghost loader">
+<img src="assets/ghost.svg" width="56" align="right" alt="Animated pixel ghost loader">
 
 ### Small things, finished.
 
