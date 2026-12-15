@@ -31,7 +31,7 @@ if (!calRes.ok) throw new Error(`contributions fetch failed: ${calRes.status}`);
 const calHtml = await calRes.text();
 const tips = {};
 for (const m of calHtml.matchAll(/<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]+)<\/tool-tip>/g)) tips[m[1]] = m[2].trim();
-const days = [];
+let days = [];
 for (const tag of calHtml.match(/<td[^>]*ContributionCalendar-day[^>]*>/g) || []) {
   const id = (tag.match(/id="([^"]+)"/) || [])[1];
   const date = (tag.match(/data-date="([^"]+)"/) || [])[1];
@@ -41,6 +41,7 @@ for (const tag of calHtml.match(/<td[^>]*ContributionCalendar-day[^>]*>/g) || []
 }
 days.sort((a, b) => a.date.localeCompare(b.date));
 if (!days.length) throw new Error("no contribution cells parsed");
+days = days.slice(-365); // same 1Y window as the contribution chart, so both cards agree
 
 const totalContrib = days.reduce((s, d) => s + d.n, 0);
 const activeDays = days.filter((d) => d.n > 0).length;
@@ -95,9 +96,9 @@ const HEAD_FS = 20, HEAD_LS = 6, HEAD_BASE = 58;
 const headHalf = Math.round(("STATISTICS".length * (HEAD_FS * 0.62 + HEAD_LS)) / 2);
 const ruleY = HEAD_BASE - 7;
 const headerSvg =
-  `<line x1="${cx - headHalf - 96}" y1="${ruleY}" x2="${cx - headHalf - 22}" y2="${ruleY}" stroke="${C_PANEL}" stroke-width="1.5"/>` +
-  `<line x1="${cx + headHalf + 22}" y1="${ruleY}" x2="${cx + headHalf + 96}" y2="${ruleY}" stroke="${C_PANEL}" stroke-width="1.5"/>` +
-  `<text x="${cx}" y="${HEAD_BASE}" text-anchor="middle" font-family="${MONO}" font-size="${HEAD_FS}" font-weight="700" letter-spacing="${HEAD_LS}" fill="${C_WHITE}">STATISTICS</text>`;
+  `<line class="hrule" style="transform-origin:${cx - headHalf - 22}px ${ruleY}px" x1="${cx - headHalf - 96}" y1="${ruleY}" x2="${cx - headHalf - 22}" y2="${ruleY}" stroke="${C_PANEL}" stroke-width="1.5"/>` +
+  `<line class="hrule" style="transform-origin:${cx + headHalf + 22}px ${ruleY}px" x1="${cx + headHalf + 22}" y1="${ruleY}" x2="${cx + headHalf + 96}" y2="${ruleY}" stroke="${C_PANEL}" stroke-width="1.5"/>` +
+  `<text class="htitle" x="${cx}" y="${HEAD_BASE}" text-anchor="middle" font-family="${MONO}" font-size="${HEAD_FS}" font-weight="700" letter-spacing="${HEAD_LS}" fill="${C_WHITE}">STATISTICS</text>`;
 
 // left panel: list of stats + ring gauge of active days
 const PA = { x: 28, y: 84, w: 608, h: 216 };
@@ -126,23 +127,39 @@ const rowTop = 152, rowStep = 30;
 let rowsSvg = "";
 rows.forEach((r, i) => {
   const base = rowTop + i * rowStep;
-  rowsSvg += iconBox(66, base - 5, r.icon) +
-    `<text x="92" y="${base}" font-family="${MONO}" font-size="15.5" fill="${C_TEXT}">${esc(r.label)}</text>` +
-    `<text x="430" y="${base}" text-anchor="end" font-family="${MONO}" font-size="17" font-weight="700" fill="${C_WHITE}">${n(r.value)}${r.unit ? `<tspan font-size="12" font-weight="400" fill="${C_MUTED}"> ${r.unit}</tspan>` : ""}</text>`;
+  const zero = r.value === 0;
+  const delay = (0.25 + i * 0.07).toFixed(2);
+  rowsSvg += `<g class="row" style="--d:${delay}s">` +
+    `<g class="ico">${iconBox(66, base - 5, r.icon)}</g>` +
+    `<text x="92" y="${base}" font-family="${MONO}" font-size="16.5" fill="${C_TEXT}">${esc(r.label)}</text>` +
+    `<text x="430" y="${base}" text-anchor="end" font-family="${MONO}" font-size="18" font-weight="${zero ? 600 : 700}" fill="${zero ? C_MUTED : C_WHITE}">${n(r.value)}${r.unit ? `<tspan font-size="12.5" font-weight="400" fill="${C_MUTED}"> ${r.unit}</tspan>` : ""}</text>` +
+  `</g>`;
 });
 
 // ring gauge: share of the year with at least one contribution
-const rc = { x: 542, y: 188, r: 46 };
+const rc = { x: 534, y: 188, r: 46 };
 const pct = Math.min(1, activeDays / days.length);
+const pctLabel = `${(pct * 100).toFixed(1)}%`;
+const circ = 2 * Math.PI * rc.r;
+const off = circ * (1 - pct);
+const tipAngle = pct * 2 * Math.PI;
+const tipX = rc.x + rc.r * Math.sin(tipAngle);
+const tipY = rc.y - rc.r * Math.cos(tipAngle);
 const ringSvg =
   `<circle cx="${rc.x}" cy="${rc.y}" r="${rc.r}" fill="none" stroke="${C_TRACK}" stroke-width="8"/>` +
-  (pct > 0.002 ? `<path d="M ${rc.x} ${rc.y - rc.r} A ${rc.r} ${rc.r} 0 ${pct > 0.5 ? 1 : 0} 1 ${(rc.x + rc.r * Math.sin(pct * 2 * Math.PI)).toFixed(1)} ${(rc.y - rc.r * Math.cos(pct * 2 * Math.PI)).toFixed(1)}" fill="none" stroke="${C_RED}" stroke-width="8" stroke-linecap="round"/>` : "") +
-  `<text x="${rc.x}" y="${rc.y + 3}" text-anchor="middle" font-family="${MONO}" font-size="30" font-weight="700" fill="${C_WHITE}">${activeDays}</text>` +
-  `<text x="${rc.x}" y="${rc.y + 70}" text-anchor="middle" font-family="${MONO}" font-size="12" letter-spacing="1.6" fill="${C_MUTED}">ACTIVE DAYS / ${days.length}</text>`;
+  (pct > 0.002
+    ? `<circle class="gauge" cx="${rc.x}" cy="${rc.y}" r="${rc.r}" fill="none" stroke="${C_RED}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${rc.x} ${rc.y})"/>` +
+      `<g class="tipdot"><circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="10" fill="${C_RED}" fill-opacity="0.18"/><circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="5.2" fill="${C_RED}" stroke="${C_BG}" stroke-width="2"/></g>`
+    : "") +
+  `<text class="ringnum" x="${rc.x}" y="${rc.y + 3}" text-anchor="middle" font-family="${MONO}" font-size="30" font-weight="700" fill="${C_WHITE}">${activeDays}</text>` +
+  `<g class="ringcap">` +
+    `<text x="${rc.x}" y="${rc.y + 68}" text-anchor="middle" font-family="${MONO}" font-size="13.5" letter-spacing="1.2" fill="${C_MUTED}">ACTIVE DAYS / ${days.length}</text>` +
+    `<text x="${rc.x}" y="${rc.y + 87}" text-anchor="middle" font-family="${MONO}" font-size="12.5" letter-spacing="1.1" fill="${C_MUTED}">${pctLabel} OF THE YEAR</text>` +
+  `</g>`;
 
 const panelA =
   `<rect x="${PA.x}" y="${PA.y}" width="${PA.w}" height="${PA.h}" rx="16" fill="none" stroke="${C_PANEL}" stroke-width="1.5"/>` +
-  `<text x="${PA.x + 28}" y="${PA.y + 32}" font-family="${MONO}" font-size="13.5" letter-spacing="2" fill="${C_MUTED}">${esc(NAME)}'S GITHUB STATS</text>` +
+  `<text class="subhead" x="${PA.x + 28}" y="${PA.y + 32}" font-family="${MONO}" font-size="14" letter-spacing="1.8" fill="${C_MUTED}">${esc(NAME)}'S GITHUB STATS</text>` +
   rowsSvg + ringSvg;
 
 // right panel: three highlight columns with dividers
@@ -172,17 +189,50 @@ cols.forEach((c, i) => {
   const mid = PB.x + colW * (i + 0.5);
   if (i > 0) {
     const dx = PB.x + colW * i;
-    panelBSvg += `<line x1="${dx}" y1="${PB.y + 26}" x2="${dx}" y2="${PB.y + PB.h - 26}" stroke="${C_PANEL}" stroke-width="1.2"/>`;
+    panelBSvg += `<line class="divider" style="transform-origin:${dx}px ${PB.y + 26}px" x1="${dx}" y1="${PB.y + 26}" x2="${dx}" y2="${PB.y + PB.h - 26}" stroke="${C_PANEL}" stroke-width="1.2"/>`;
   }
+  const delay = (0.45 + i * 0.12).toFixed(2);
   panelBSvg +=
-    `<circle cx="${mid}" cy="${PB.y + 52}" r="18" fill="none" stroke="${C_RED}" stroke-width="1.8" stroke-opacity="0.55"/>` +
-    iconBox(mid, PB.y + 52, c.icon) +
-    `<text x="${mid}" y="${PB.y + 122}" text-anchor="middle" font-family="${MONO}">${c.num}</text>` +
-    `<text x="${mid}" y="${PB.y + 150}" text-anchor="middle" font-family="${MONO}" font-size="12" letter-spacing="1.8" fill="${C_MUTED}">${c.label}</text>` +
-    `<text x="${mid}" y="${PB.y + 174}" text-anchor="middle" font-family="${MONO}" font-size="12.5" fill="${C_MUTED}" fill-opacity="0.85">${esc(c.sub)}</text>`;
+    `<g class="col" style="--d:${delay}s">` +
+      `<circle cx="${mid}" cy="${PB.y + 52}" r="18" fill="none" stroke="${C_RED}" stroke-width="1.8" stroke-opacity="0.55"/>` +
+      iconBox(mid, PB.y + 52, c.icon) +
+      `<text class="bignum" x="${mid}" y="${PB.y + 122}" text-anchor="middle" font-family="${MONO}">${c.num}</text>` +
+      `<text x="${mid}" y="${PB.y + 150}" text-anchor="middle" font-family="${MONO}" font-size="12.8" letter-spacing="1.1" fill="${C_MUTED}">${c.label}</text>` +
+      `<text x="${mid}" y="${PB.y + 174}" text-anchor="middle" font-family="${MONO}" font-size="13.5" fill="${C_MUTED}">${esc(c.sub)}</text>` +
+    `</g>`;
 });
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Statistics: ${stars} stars, ${commits} commits, ${prs} pull requests, ${issues} issues, ${contributedTo} repos contributed to; ${totalContrib} contributions in the last year, current streak ${current} days, longest streak ${longest} days">
+// One-shot entrance animations (CSS only - README embeds the card as an <img>). Everything is static
+// and fully visible under prefers-reduced-motion; the keyframes only run when motion is allowed.
+const styleSvg = `<style>
+    @media (prefers-reduced-motion: no-preference) {
+      .htitle { animation: fadein 0.5s ease-out 0.05s both; }
+      .hrule { transform-box: view-box; animation: growx 0.55s cubic-bezier(.2,.7,.2,1) 0.12s both; }
+      .subhead { animation: fadein 0.45s ease-out 0.2s both; }
+      .row { animation: rowin 0.45s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d); }
+      .ico { transform-box: fill-box; transform-origin: center; animation: icoin 0.4s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) + 0.06s); }
+      .col { animation: colin 0.5s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d); }
+      .bignum { transform-box: fill-box; transform-origin: center; animation: numin 0.5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) + 0.14s); }
+      .divider { transform-box: view-box; animation: growy 0.55s cubic-bezier(.2,.7,.2,1) 0.55s both; }
+      .gauge { animation: sweep 1.05s cubic-bezier(.3,.7,.2,1) 0.35s both; }
+      .ringnum { transform-box: fill-box; transform-origin: center; animation: ringpop 0.5s cubic-bezier(.2,.8,.2,1) 1.05s both; }
+      .tipdot { transform-box: fill-box; transform-origin: center; animation: tippop 0.4s cubic-bezier(.2,.8,.2,1) 1.3s both; }
+      .ringcap { animation: fadein 0.45s ease-out 1.25s both; }
+    }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes growy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes rowin { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+    @keyframes icoin { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+    @keyframes colin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes numin { from { opacity: 0; transform: scale(0.82); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
+    @keyframes sweep { from { stroke-dashoffset: ${circ.toFixed(1)}; } to { stroke-dashoffset: ${off.toFixed(1)}; } }
+    @keyframes ringpop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+    @keyframes tippop { 0% { opacity: 0; transform: scale(0.2); } 70% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+  </style>`;
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Statistics: ${stars} stars, ${commits} commits, ${prs} pull requests, ${issues} issues, ${contributedTo} repos contributed to; ${totalContrib} contributions in the last year, current streak ${current} days, longest streak ${longest} days, active ${activeDays} of ${days.length} days (${pctLabel})">
+  ${styleSvg}
   <rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="${C_BG}"/>
   ${headerSvg}
   ${panelA}
