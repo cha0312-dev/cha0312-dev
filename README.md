@@ -10,6 +10,12 @@
 
 I'm **Charly** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
 
+<sub><samp>F&thinsp;I&thinsp;N&thinsp;D&nbsp;&nbsp;M&thinsp;E</samp></sub>
+
+<p>
+  <a href="https://github.com/cha0312-dev"><img src="assets/social/github.svg" width="112" alt="GitHub"></a> <a href="https://www.linkedin.com/in/charly-domingo-37a826440"><img src="assets/social/linkedin.svg" width="112" alt="LinkedIn"></a> <a href="mailto:charlydomingo281@gmail.com"><img src="assets/social/gmail.svg" width="112" alt="Gmail"></a> <a href="https://cha0312-dev.github.io/charl-portfolio/"><img src="assets/social/portfolio.svg" width="112" alt="Portfolio"></a>
+</p>
+
 <br clear="all"><br>
 
 <p align="center">
