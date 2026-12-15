@@ -8,7 +8,7 @@
 
 ### Small things, finished.
 
-I'm **wopwop** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
+I'm **Charly** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
 
 <kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>XAMPP</kbd> <kbd>Flutter</kbd> <kbd>Firebase</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd>
 
