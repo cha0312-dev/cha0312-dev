@@ -1,5 +1,5 @@
-<img src="assets/hero-blossom-cutout.png" width="100%"
-     alt="Colour pixel-art of almond blossom branches, cut out on a transparent background">
+<img src="assets/hero-blossom-red.png" width="100%"
+     alt="Colour pixel-art of red almond blossoms on branches, cut out on a transparent background">
 
 <img src="assets/side-art-cutout.png" width="320" align="left"
      alt="Pixel-art cutout of a dark-haired girl beside a red hannya mask, with a light pixel outline">
