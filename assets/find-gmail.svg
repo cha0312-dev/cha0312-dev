@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 62" width="240" height="62" role="img" aria-label="GMAIL — charlydomingo281@gmail.com">
+  <title>GMAIL — charlydomingo281@gmail.com</title>
+  <rect x="0.75" y="0.75" width="230.5" height="52.5" rx="13" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+  <g transform="translate(29 27)">
+    <circle r="15" fill="#ff3b30" fill-opacity="0.07" stroke="#ff3b30" stroke-width="2.2"/>
+    <g fill="none" stroke="#f3a89c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="-8.4" y="-5.7" width="16.8" height="11.4" rx="1.8"/><path d="M -8.4 -4.2 L 0 2.3 L 8.4 -4.2"/></g>
+  </g>
+  <text x="54" y="21.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="#8b949e">GMAIL</text>
+  <text x="54" y="38" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="600" fill="#f0f6fc">charlydomingo281@gmail.com</text>
+</svg>

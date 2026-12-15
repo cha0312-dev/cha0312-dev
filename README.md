@@ -13,7 +13,10 @@ I'm **Charly** — I build small things and finish them. Everything here is live
 <sub><samp>F&thinsp;I&thinsp;N&thinsp;D&nbsp;&nbsp;M&thinsp;E</samp></sub>
 
 <p>
-  <a href="https://github.com/cha0312-dev"><img src="assets/social/github.svg" width="112" alt="GitHub"></a> <a href="https://www.linkedin.com/in/charly-domingo-37a826440"><img src="assets/social/linkedin.svg" width="112" alt="LinkedIn"></a> <a href="mailto:charlydomingo281@gmail.com"><img src="assets/social/gmail.svg" width="112" alt="Gmail"></a> <a href="https://cha0312-dev.github.io/charl-portfolio/"><img src="assets/social/portfolio.svg" width="112" alt="Portfolio"></a>
+  <a href="https://github.com/cha0312-dev"><img src="assets/find-github.svg" width="240" height="62" alt="GitHub — cha0312-dev"></a>
+  <a href="https://www.linkedin.com/in/charly-domingo-37a826440/"><img src="assets/find-linkedin.svg" width="240" height="62" alt="LinkedIn — Charly Domingo"></a><br>
+  <a href="mailto:charlydomingo281@gmail.com"><img src="assets/find-gmail.svg" width="240" height="62" alt="Gmail — charlydomingo281@gmail.com"></a>
+  <a href="https://cha0312-dev.github.io/charl-portfolio/"><img src="assets/find-portfolio.svg" width="240" height="62" alt="Portfolio — charl-portfolio"></a>
 </p>
 
 <br clear="all"><br>
