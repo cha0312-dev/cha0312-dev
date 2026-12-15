@@ -2,78 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>wopwop â€” profile preview</title>
+<title>wopwop — profile preview</title>
 <style>
   :root { --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; padding: 32px 24px 64px;
-    background: #010409;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
-    color: #e6edf3;
-  }
-  .top { max-width: 1860px; margin: 0 auto 24px; display: flex; align-items: baseline; gap: 16px; }
-  .top h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+  body { margin: 0; padding: 28px 24px 56px; background: #010409; color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+  .top { max-width: 1900px; margin: 0 auto 20px; display: flex; align-items: baseline; gap: 14px; }
+  .top h1 { font-size: 15px; margin: 0; font-weight: 600; }
   .top p { margin: 0; font-size: 13px; color: #8b949e; }
-  .grid { max-width: 1860px; margin: 0 auto; display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
-  @media (max-width: 1300px) { .grid { grid-template-columns: 1fr; } }
-
+  .grid { max-width: 1900px; margin: 0 auto; display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 1400px) { .grid { grid-template-columns: 1fr; } }
   .panel { border: 1px solid #30363d; border-radius: 12px; overflow: hidden; position: relative; }
-  .panel .tag {
-    position: absolute; top: 10px; right: 10px; z-index: 5;
-    font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-    padding: 5px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .55;
-  }
-  .dark  { background: #0d1117; color: #e6edf3; --muted:#8b949e; --line:#30363d; --link:#4493f8; }
-  .light { background: #ffffff; color: #1f2328; --muted:#59636e; --line:#d1d9e0; --link:#0969da; }
+  .panel .tag { position: absolute; top: 10px; right: 10px; z-index: 5; font: 600 10px/1 var(--mono);
+    letter-spacing: .14em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .5; }
+  .dark  { background: #0d1117; color: #e6edf3; --muted:#8b949e; --line:#30363d; --link:#4493f8; --kbd-bg: rgba(110,118,129,.17); }
+  .light { background: #ffffff; color: #1f2328; --muted:#59636e; --line:#d1d9e0; --link:#0969da; --kbd-bg: rgba(175,184,193,.2); }
 
-  .profile { display: grid; grid-template-columns: 232px 1fr; gap: 24px; padding: 28px 24px 36px; }
+  .profile { display: grid; grid-template-columns: 220px 1fr; gap: 22px; padding: 24px 22px 32px; }
   @media (max-width: 760px) { .profile { grid-template-columns: 1fr; } }
-
-  aside .avatar { width: 168px; height: 168px; border-radius: 50%; display: block; }
-  aside h2 { font-size: 22px; font-weight: 600; margin: 14px 0 0; line-height: 1.25; }
-  aside .handle { font-size: 18px; font-weight: 300; color: var(--muted); margin-top: 2px; }
-  aside .edit {
-    margin-top: 14px; width: 100%; padding: 6px 12px; font-size: 13px; font-weight: 500;
-    background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; cursor: pointer;
-  }
+  aside .avatar { width: 150px; height: 150px; border-radius: 50%; display: block; }
+  aside h2 { font-size: 21px; margin: 12px 0 0; }
+  aside .handle { font-size: 17px; font-weight: 300; color: var(--muted); }
+  aside .edit { margin-top: 12px; width: 100%; padding: 6px 12px; font-size: 13px; background: transparent; color: inherit; border: 1px solid var(--line); border-radius: 6px; }
 
   .card { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .card-head {
-    display: flex; align-items: center; gap: 6px;
-    padding: 10px 14px; font: 12px/1 var(--mono);
-    border-bottom: 1px solid var(--line); color: var(--muted);
-  }
-  .card-head b { color: inherit; font-weight: 600; }
-  .card-head .pencil { margin-left: auto; opacity: .55; }
-  .card-body { padding: 20px 22px 26px; font-size: 15px; line-height: 1.55; }
-  .card-body img.hero { width: 100%; display: block; border-radius: 2px; margin-bottom: 10px; }
-  .card-body img.side { float: left; width: 320px; margin: 0 20px 8px 0; image-rendering: pixelated; border-radius: 2px; }
-  .card-body p { margin: 0 0 14px; }
-  .card-body h3 { font-size: 1.25em; font-weight: 600; margin: 4px 0 14px; }
-  .card-body .chips { margin-top: 2px; }
-  .card-body kbd {
-    display: inline-block; padding: 3px 6px; margin: 0 2px 4px 0;
-    font: 11px/11px var(--mono); vertical-align: middle;
-    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px;
-    background: color-mix(in srgb, currentColor 6%, transparent);
-  }
-  .card-body p:last-child { margin-bottom: 0; }
-  .clear { clear: both; height: 22px; }
-  a { color: var(--link); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .foot { text-align: right; margin-top: 0; font-size: 12px; color: var(--muted); }
-  .foot b { color: inherit; }
+  .card-head { padding: 10px 14px; font: 12px/1 var(--mono); color: var(--muted); border-bottom: 1px solid var(--line); }
+  .card-head b { color: inherit; }
+  .md { padding: 20px 26px 30px; font-size: 15px; line-height: 1.55; }
+  .md .hero { width: 100%; display: block; margin-bottom: 10px; }
+  .md .side { float: left; width: 320px; margin: 6px 22px 8px 0; image-rendering: pixelated; }
+  .md h2 { font-size: 1.5em; font-weight: 600; margin: 22px 0 16px; padding-bottom: .3em; border-bottom: 1px solid var(--line); line-height: 1.25; }
+  .md p { margin: 0 0 16px; }
+  .md sub samp { font-family: var(--mono); letter-spacing: .12em; }
+  .md kbd { display: inline-block; padding: 3px 6px; margin-right: 2px; font: 11px/11px var(--mono); vertical-align: middle;
+    border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; background: var(--kbd-bg); }
+  .md kbd:last-child { margin-right: 0; }
+  .clear { clear: both; height: 10px; }
 
-  .note { max-width: 1860px; margin: 22px auto 0; font-size: 12.5px; color: #8b949e; line-height: 1.6; }
+  .note { max-width: 1900px; margin: 20px auto 0; font-size: 12.5px; color: #8b949e; line-height: 1.6; }
   .note code { font-family: var(--mono); color: #c9d1d9; }
 </style>
 </head>
 <body>
 
 <div class="top">
-  <h1>PROJECT EXIT</h1>
-  <p>preview of github.com/cha0312-dev â€” reference board floats left at 300px, text wraps to its right</p>
+  <h1>wopwop — profile preview</h1>
+  <p>current README layout: pixel blossom hero · hannya cutout · kicker / heading / stack</p>
 </div>
 
 <div class="grid">
@@ -89,13 +64,16 @@
         <button class="edit">Edit profile</button>
       </aside>
       <main class="card">
-        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">âœŽ</span></div>
-        <div class="card-body">
+        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b></div>
+        <div class="md">
           <img class="hero" src="assets/hero-blossom-crop.png" alt="pixel blossom hero">
           <img class="side" src="assets/side-art-cutout.png" alt="pixel hannya mask cutout">
-          <h3>Small things, finished.</h3>
-          <p>I'm <b>wopwop</b> â€” I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
-          <p class="chips"><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>XAMPP</kbd> <kbd>Flutter</kbd> <kbd>Firebase</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd></p>
+          <p><sub><samp>P R O J E C T&nbsp;&nbsp;E X I T&nbsp;&nbsp;·&nbsp;&nbsp;0 1</samp></sub></p>
+          <h2>Small things, finished.</h2>
+          <p>I'm <b>Charly</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
+          <p><sub><samp>S T A C K</samp></sub></p>
+          <p><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>Typescript</kbd> <kbd>Python</kbd></p>
+          <div class="clear"></div>
         </div>
       </main>
     </div>
@@ -112,13 +90,16 @@
         <button class="edit">Edit profile</button>
       </aside>
       <main class="card">
-        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b><span class="pencil">âœŽ</span></div>
-        <div class="card-body">
+        <div class="card-head"><b>cha0312-dev</b> / <b>README.md</b></div>
+        <div class="md">
           <img class="hero" src="assets/hero-blossom-crop.png" alt="pixel blossom hero">
           <img class="side" src="assets/side-art-cutout.png" alt="pixel hannya mask cutout">
-          <h3>Small things, finished.</h3>
-          <p>I'm <b>wopwop</b> â€” I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
-          <p class="chips"><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>XAMPP</kbd> <kbd>Flutter</kbd> <kbd>Firebase</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd></p>
+          <p><sub><samp>P R O J E C T&nbsp;&nbsp;E X I T&nbsp;&nbsp;·&nbsp;&nbsp;0 1</samp></sub></p>
+          <h2>Small things, finished.</h2>
+          <p>I'm <b>Charly</b> — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.</p>
+          <p><sub><samp>S T A C K</samp></sub></p>
+          <p><kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>Typescript</kbd> <kbd>Python</kbd></p>
+          <div class="clear"></div>
         </div>
       </main>
     </div>
@@ -127,9 +108,8 @@
 </div>
 
 <div class="note">
-  On GitHub the left float comes from <code>&lt;img align="left" width="300"&gt;</code>; the text is ordinary Markdown
-  that wraps around it. Both images sit on the same <code>#0d1117</code> ground with baked rounded corners, so they
-  melt into the dark theme and read as matching dark cards on the light theme.
+  GitHub-native pieces only: <code>&lt;sub&gt;&lt;samp&gt;</code> for the tracked micro-labels, a <code>##</code> heading with its hairline rule,
+  plain paragraph, and <code>&lt;kbd&gt;</code> keycap chips. The portrait floats left; text wraps in the remaining column.
 </div>
 
 </body>
