@@ -10,7 +10,7 @@
 
 I'm **Charly** — I build small things and finish them. Everything here is live, so you can click instead of taking my word for it.
 
-<kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>Typescript</kbd>
+<kbd>PHP</kbd> <kbd>MySQL</kbd> <kbd>Flutter</kbd> <kbd>HTML</kbd> <kbd>CSS</kbd> <kbd>Typescript</kbd> <kbd>Python</kbd>
 
 <br><br>
 
