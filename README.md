@@ -1,8 +1,8 @@
 <img src="assets/hero-dark.png" width="100%"
      alt="One-bit dithered hands reaching toward each other, framed by a selection box labelled PROJECT EXIT">
 
-<img src="assets/side-art.jpg" width="300" align="left"
-     alt="Illustration of a dark-haired girl beside a red hannya mask">
+<img src="assets/side-art-pixel.png" width="320" align="left"
+     alt="Pixel-art illustration of a dark-haired girl beside a red hannya mask">
 
 ### Small things, finished.
 
