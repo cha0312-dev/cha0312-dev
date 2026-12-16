@@ -1,0 +1,14 @@
+name = "profile-visitors"
+main = "src/index.js"
+compatibility_date = "2026-12-16"
+workers_dev = true
+
+[vars]
+# Calendar day / week / month boundaries for the counters (8 = UTC+8, Philippine time).
+TZ_OFFSET_HOURS = "8"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "profile-visitors"
+# Replace with the database_id printed by: npx wrangler d1 create profile-visitors
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"

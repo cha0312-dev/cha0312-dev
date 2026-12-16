@@ -1,0 +1,307 @@
+// Cloudflare Worker + D1 visitor counter for the cha0312-profile README.
+//
+// Routes:
+//   GET  /views.svg          record one README image load and return the VISITORS card (SVG, no-store)
+//   GET  /views.svg?nohit=1  return the card without recording a load (preview / debugging)
+//   HEAD /views.svg          headers only, no hit
+//   GET  /stats              JSON breakdown, no hit
+//
+// The numbers are approximate README image loads fetched through GitHub's Camo proxy - not unique people.
+// Day boundaries use TZ_OFFSET_HOURS from wrangler.toml (default 8 = UTC+8).
+
+const C = {
+  BG: "#0d1117", PANEL: "#30363d", MUTED: "#8b949e", TEXT: "#c9d1d9", WHITE: "#f0f6fc",
+  RED: "#ff3b30", WARM: "#f3a89c", TRACK: "#21262d",
+};
+const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const DAY_MS = 86400000;
+const SCHEMA_SQL = "CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0)";
+const INSERT_SQL = "INSERT INTO visits (day, count) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET count = count + 1";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const nfmt = (v) => Number(v || 0).toLocaleString("en-US");
+
+export function offsetHours(env) {
+  const h = Number(env && env.TZ_OFFSET_HOURS);
+  return Number.isFinite(h) ? h : 8;
+}
+
+// Local calendar date + weekday for a moment in time, given an hour offset from UTC.
+export function localParts(nowMs, tzHours) {
+  const d = new Date(nowMs + tzHours * 3600000);
+  return { date: d.toISOString().slice(0, 10), dow: d.getUTCDay() };
+}
+
+export function addDays(day, delta) {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d) + delta * DAY_MS).toISOString().slice(0, 10);
+}
+
+// Monday of the calendar week containing `day`.
+export function mondayOf(day) {
+  const [y, m, d] = day.split("-").map(Number);
+  const ms = Date.UTC(y, m - 1, d);
+  const dow = new Date(ms).getUTCDay(); // 0 Sun .. 6 Sat
+  return new Date(ms - ((dow + 6) % 7) * DAY_MS).toISOString().slice(0, 10);
+}
+
+export function fmtDay(day) {
+  if (!day) return "—";
+  return `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}`;
+}
+export function fmtDayYear(day) {
+  if (!day) return "—";
+  return `${fmtDay(day)}, ${day.slice(0, 4)}`;
+}
+export function fmtMonth(monthKey) {
+  if (!monthKey) return "—";
+  return `${MONTHS[Number(monthKey.slice(5, 7)) - 1]} ${monthKey.slice(0, 4)}`;
+}
+export function fmtWeek(start) {
+  if (!start) return "—";
+  const end = addDays(start, 6);
+  if (start.slice(0, 7) === end.slice(0, 7)) return `${MONTHS[Number(start.slice(5, 7)) - 1]} ${Number(start.slice(8, 10))} – ${Number(end.slice(8, 10))}`;
+  if (start.slice(0, 4) === end.slice(0, 4)) return `${fmtDay(start)} – ${fmtDay(end)}`;
+  return `${fmtDayYear(start)} – ${fmtDayYear(end)}`;
+}
+
+// rows: [{ day: "YYYY-MM-DD", count: n }] -> all-time total + today / calendar week (Mon-Sun) / calendar month
+// + busiest day, week and month.
+export function computeStats(rows, nowMs, tzHours) {
+  const { date: today } = localParts(nowMs, tzHours);
+  const weekStart = mondayOf(today);
+  const weekEnd = addDays(weekStart, 6);
+  const monthKey = today.slice(0, 7);
+  let total = 0, todayCount = 0, weekCount = 0, monthCount = 0, since = null;
+  let bestDay = { day: null, count: 0 };
+  const weeks = new Map(), months = new Map();
+  for (const row of rows || []) {
+    const day = String((row && row.day) || "");
+    const count = Math.max(0, Number(row && row.count) || 0);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
+    total += count;
+    if (!since || day < since) since = day;
+    if (day === today) todayCount += count;
+    if (day >= weekStart && day <= weekEnd) weekCount += count;
+    if (day.slice(0, 7) === monthKey) monthCount += count;
+    if (count > bestDay.count) bestDay = { day, count };
+    const wk = mondayOf(day);
+    weeks.set(wk, (weeks.get(wk) || 0) + count);
+    const mo = day.slice(0, 7);
+    months.set(mo, (months.get(mo) || 0) + count);
+  }
+  let bestWeek = { start: null, count: 0 };
+  for (const [start, count] of weeks) if (count > bestWeek.count) bestWeek = { start, count };
+  let bestMonth = { month: null, count: 0 };
+  for (const [month, count] of months) if (count > bestMonth.count) bestMonth = { month, count };
+  return { today, weekStart, weekEnd, monthKey, total, todayCount, weekCount, monthCount, since, bestDay, bestWeek, bestMonth };
+}
+
+// ---------- SVG card ----------
+export function renderCard(stats) {
+  const W = 1200, H = 332, cx = W / 2;
+  const HEAD_FS = 20, HEAD_LS = 6, HEAD_BASE = 58;
+  const headHalf = Math.round(("VISITORS".length * (HEAD_FS * 0.62 + HEAD_LS)) / 2);
+  const ruleY = HEAD_BASE - 7;
+
+  const headerSvg =
+    `<line class="hrule" style="transform-origin:${cx - headHalf - 22}px ${ruleY}px" x1="${cx - headHalf - 96}" y1="${ruleY}" x2="${cx - headHalf - 22}" y2="${ruleY}" stroke="${C.PANEL}" stroke-width="1.5"/>` +
+    `<line class="hrule" style="transform-origin:${cx + headHalf + 22}px ${ruleY}px" x1="${cx + headHalf + 22}" y1="${ruleY}" x2="${cx + headHalf + 96}" y2="${ruleY}" stroke="${C.PANEL}" stroke-width="1.5"/>` +
+    `<text class="htitle" x="${cx}" y="${HEAD_BASE}" text-anchor="middle" font-family="${MONO}" font-size="${HEAD_FS}" font-weight="700" letter-spacing="${HEAD_LS}" fill="${C.WHITE}">VISITORS</text>`;
+
+  // left panel: total README views hero
+  const L = { x: 28, y: 84, w: 484, h: 216 };
+  const lcx = L.x + L.w / 2;
+  const ringCY = L.y + 50;
+  const sinceLine = stats.since ? `ALL TIME · SINCE ${fmtDayYear(stats.since)}` : "ALL TIME";
+  const leftSvg =
+    `<rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="16" fill="none" stroke="${C.PANEL}" stroke-width="1.5"/>` +
+    `<g class="heroring">` +
+      `<circle cx="${lcx}" cy="${ringCY}" r="25" fill="none" stroke="${C.RED}" stroke-opacity="0.62" stroke-width="2.4"/>` +
+      `<g transform="translate(${lcx} ${ringCY})" fill="none" stroke="${C.WARM}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">` +
+        `<path d="M -13.5 0 C -8.5 -8.2 8.5 -8.2 13.5 0 C 8.5 8.2 -8.5 8.2 -13.5 0 Z"/>` +
+        `<circle r="4.3"/>` +
+        `<circle r="1.7" fill="${C.WARM}" stroke="none"/>` +
+      `</g>` +
+    `</g>` +
+    `<text class="total" x="${lcx}" y="${L.y + 131}" text-anchor="middle" font-family="${MONO}" font-size="44" font-weight="700" fill="${C.WHITE}">${nfmt(stats.total)}</text>` +
+    `<text class="lbl" x="${lcx}" y="${L.y + 158}" text-anchor="middle" font-family="${MONO}" font-size="13.5" font-weight="700" letter-spacing="2.4" fill="${C.MUTED}">README VIEWS</text>` +
+    `<text class="lbl2" x="${lcx}" y="${L.y + 183}" text-anchor="middle" font-family="${MONO}" font-size="13" letter-spacing="0.9" fill="${C.MUTED}">${esc(sinceLine)}</text>`;
+
+  // right panel: 3 x 2 grid - today / this week / this month, best day / best week / best month
+  const R = { x: 532, y: 84, w: 640, h: 216 };
+  const colW = R.w / 3, rowH = R.h / 2;
+  const cells = [
+    { label: "TODAY", value: stats.todayCount, sub: fmtDay(stats.today) },
+    { label: "THIS WEEK", value: stats.weekCount, sub: fmtWeek(stats.weekStart) },
+    { label: "THIS MONTH", value: stats.monthCount, sub: fmtMonth(stats.monthKey) },
+    { label: "BEST DAY", value: stats.bestDay.count, sub: stats.bestDay.day ? fmtDayYear(stats.bestDay.day) : "—" },
+    { label: "BEST WEEK", value: stats.bestWeek.count, sub: fmtWeek(stats.bestWeek.start) },
+    { label: "BEST MONTH", value: stats.bestMonth.count, sub: fmtMonth(stats.bestMonth.month) },
+  ];
+  let rightSvg =
+    `<rect x="${R.x}" y="${R.y}" width="${R.w}" height="${R.h}" rx="16" fill="none" stroke="${C.PANEL}" stroke-width="1.5"/>` +
+    `<line class="divider-h" style="transform-origin:${R.x + 18}px ${R.y + rowH}px" x1="${R.x + 18}" y1="${R.y + rowH}" x2="${R.x + R.w - 18}" y2="${R.y + rowH}" stroke="${C.PANEL}" stroke-width="1.2"/>`;
+  for (let i = 1; i < 3; i++) {
+    const dx = R.x + colW * i;
+    rightSvg += `<line class="divider-v" style="transform-origin:${dx}px ${R.y + 18}px" x1="${dx}" y1="${R.y + 18}" x2="${dx}" y2="${R.y + R.h - 18}" stroke="${C.PANEL}" stroke-width="1.2"/>`;
+  }
+  cells.forEach((cell, idx) => {
+    const col = idx % 3, row = Math.floor(idx / 3);
+    const mx = R.x + colW * (col + 0.5);
+    const y0 = R.y + row * rowH;
+    const delay = (0.45 + idx * 0.06).toFixed(2);
+    rightSvg +=
+      `<g class="cell" style="--d:${delay}s">` +
+        `<text x="${mx}" y="${y0 + 29}" text-anchor="middle" font-family="${MONO}" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="${C.MUTED}">${cell.label}</text>` +
+        `<text class="num" x="${mx}" y="${y0 + 67}" text-anchor="middle" font-family="${MONO}" font-size="28" font-weight="700" fill="${C.WHITE}">${nfmt(cell.value)}</text>` +
+        `<text x="${mx}" y="${y0 + 89}" text-anchor="middle" font-family="${MONO}" font-size="12.5" letter-spacing="0.4" fill="${C.MUTED}">${esc(cell.sub)}</text>` +
+      `</g>`;
+  });
+
+  // Entrance choreography (CSS only) tweens each element in, holds, then replays every 15s - same
+  // cadence as the statistics card. Static and fully visible under prefers-reduced-motion.
+  const CYCLE = 15;
+  const pc = (sec) => `${((sec / CYCLE) * 100).toFixed(3)}%`;
+  const styleSvg = `<style>
+    @media (prefers-reduced-motion: no-preference) {
+      .htitle { animation: fadein ${CYCLE}s ease-out 0.05s infinite both; }
+      .hrule { transform-box: view-box; animation: growx ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.12s infinite both; }
+      .heroring { transform-box: fill-box; transform-origin: center; animation: ringpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.2s infinite both; }
+      .total { transform-box: fill-box; transform-origin: center; animation: totalpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.36s infinite both; }
+      .lbl { animation: fadein ${CYCLE}s ease-out 0.58s infinite both; }
+      .lbl2 { animation: fadein ${CYCLE}s ease-out 0.68s infinite both; }
+      .divider-v { transform-box: view-box; animation: growy ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.22s infinite both; }
+      .divider-h { transform-box: view-box; animation: growx ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.3s infinite both; }
+      .cell { animation: cellin ${CYCLE}s cubic-bezier(.2,.7,.2,1) infinite both; animation-delay: var(--d); }
+      .num { transform-box: fill-box; transform-origin: center; animation: numpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) infinite both; animation-delay: calc(var(--d) + 0.12s); }
+    }
+    @keyframes fadein { 0% { opacity: 0; } ${pc(0.45)} { opacity: 1; } 100% { opacity: 1; } }
+    @keyframes growx { 0% { transform: scaleX(0); } ${pc(0.55)} { transform: scaleX(1); } 100% { transform: scaleX(1); } }
+    @keyframes growy { 0% { transform: scaleY(0); } ${pc(0.55)} { transform: scaleY(1); } 100% { transform: scaleY(1); } }
+    @keyframes ringpop { 0% { opacity: 0; transform: scale(0.7); } ${pc(0.4)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes totalpop { 0% { opacity: 0; transform: scale(0.82); } ${pc(0.45)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes cellin { 0% { opacity: 0; transform: translateY(8px); } ${pc(0.45)} { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
+    @keyframes numpop { 0% { opacity: 0; transform: scale(0.82); } ${pc(0.45)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+  </style>`;
+
+  const aria = `Visitors card — ${nfmt(stats.total)} README views all time since ${fmtDayYear(stats.since)}; today ${nfmt(stats.todayCount)}; this week ${nfmt(stats.weekCount)}; this month ${nfmt(stats.monthCount)}; best day ${nfmt(stats.bestDay.count)}${stats.bestDay.day ? ` on ${fmtDayYear(stats.bestDay.day)}` : ""}; best week ${nfmt(stats.bestWeek.count)}${stats.bestWeek.start ? ` (${fmtWeek(stats.bestWeek.start)})` : ""}; best month ${nfmt(stats.bestMonth.count)}${stats.bestMonth.month ? ` (${fmtMonth(stats.bestMonth.month)})` : ""}. Counts approximate README image loads, not unique visitors.`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(aria)}">
+  ${styleSvg}
+  <rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="${C.BG}"/>
+  ${headerSvg}
+  ${leftSvg}
+  ${rightSvg}
+</svg>
+`;
+}
+
+// ---------- Worker ----------
+function svgHeaders() {
+  return {
+    "Content-Type": "image/svg+xml; charset=utf-8",
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+    "Access-Control-Allow-Origin": "*",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex",
+  };
+}
+
+function jsonResponse(obj, status = 200) {
+  return new Response(JSON.stringify(obj, null, 2) + "\n", {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      "Access-Control-Allow-Origin": "*",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+}
+
+async function readRows(db) {
+  const res = await db.prepare("SELECT day, count FROM visits ORDER BY day").all();
+  return (res && res.results) || [];
+}
+
+async function recordHit(db, day) {
+  try {
+    await db.prepare(INSERT_SQL).bind(day).run();
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    if (!/no such table/i.test(msg)) throw err;
+    // first hit on a fresh database: create the table automatically, then retry
+    await db.prepare(SCHEMA_SQL).run();
+    await db.prepare(INSERT_SQL).bind(day).run();
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Allow-Headers": "*" },
+      });
+    }
+    if (path !== "/views.svg" && path !== "/views" && path !== "/stats") {
+      return new Response("Profile visitors counter. GET /views.svg for the card, GET /stats for JSON.\n", {
+        status: 404,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    const db = env && env.DB;
+    if (!db) {
+      return new Response("Missing D1 binding DB. Check wrangler.toml and redeploy.\n", {
+        status: 500,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    const tz = offsetHours(env);
+    const nowMs = Date.now();
+    const { date: today } = localParts(nowMs, tz);
+    try {
+      if (path === "/stats") {
+        const rows = await readRows(db);
+        const s = computeStats(rows, nowMs, tz);
+        return jsonResponse({
+          timezoneOffsetHours: tz,
+          updatedAt: new Date(nowMs).toISOString(),
+          total: s.total,
+          today: s.todayCount,
+          thisWeek: s.weekCount,
+          thisMonth: s.monthCount,
+          since: s.since,
+          bestDay: s.bestDay,
+          bestWeek: s.bestWeek,
+          bestMonth: s.bestMonth,
+        });
+      }
+      // /views.svg or /views
+      if (request.method === "HEAD") return new Response(null, { status: 200, headers: svgHeaders() });
+      if (request.method !== "GET") {
+        return new Response("Method Not Allowed\n", {
+          status: 405,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Allow": "GET, HEAD, OPTIONS", "Cache-Control": "no-store" },
+        });
+      }
+      const nohit = url.searchParams.get("nohit") === "1";
+      if (!nohit) await recordHit(db, today);
+      const rows = await readRows(db);
+      const stats = computeStats(rows, nowMs, tz);
+      return new Response(renderCard(stats), { status: 200, headers: svgHeaders() });
+    } catch (err) {
+      return new Response(JSON.stringify({ error: "visitors counter failed", detail: String((err && err.message) || err) }), {
+        status: 500,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+  },
+};
