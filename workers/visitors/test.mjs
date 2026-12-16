@@ -32,6 +32,10 @@ assert.equal(s.since, "2026-11-30");
 assert.deepEqual(s.bestDay, { day: "2026-11-30", count: 7 });
 assert.deepEqual(s.bestWeek, { start: "2026-12-14", count: 10 });
 assert.deepEqual(s.bestMonth, { month: "2026-12", count: 14 });
+assert.equal(s.recent.length, 14);
+assert.deepEqual(s.recent[12], { day: "2026-12-15", count: 3 });
+assert.deepEqual(s.recent[13], { day: "2026-12-16", count: 5 });
+assert.equal(s.recent[0].count, 0);
 // Timezone edge: 2026-12-16 16:30 UTC is already 2026-12-17 00:30 at UTC+8.
 assert.equal(computeStats([], Date.UTC(2026, 11, 16, 16, 30), 8).today, "2026-12-17");
 assert.equal(computeStats([], Date.UTC(2026, 11, 16, 16, 30), 0).today, "2026-12-16");
@@ -43,6 +47,7 @@ assert.ok(svg.includes("VISITORS") && svg.includes("README VIEWS") && svg.includ
 assert.ok(svg.includes("ALL TIME · SINCE NOV 30, 2026"));
 assert.ok(svg.includes("BEST DAY") && svg.includes("NOV 30, 2026"));
 assert.ok(svg.includes("DEC 14 – 20"));
+assert.ok(svg.includes("LAST 14 DAYS") && svg.includes("PEAK 7") && svg.includes("sparkline") && svg.includes("LIVE"));
 assert.ok(!svg.includes("NaN") && !svg.includes("undefined"));
 
 // ---------- Worker routes with an in-memory D1 stand-in ----------

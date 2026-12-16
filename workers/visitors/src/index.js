@@ -75,13 +75,15 @@ export function computeStats(rows, nowMs, tzHours) {
   const monthKey = today.slice(0, 7);
   let total = 0, todayCount = 0, weekCount = 0, monthCount = 0, since = null;
   let bestDay = { day: null, count: 0 };
-  const weeks = new Map(), months = new Map();
+  const weeks = new Map(), months = new Map(), dayCounts = new Map();
   for (const row of rows || []) {
     const day = String((row && row.day) || "");
     const count = Math.max(0, Number(row && row.count) || 0);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) continue;
     total += count;
+    if (!count) continue;
     if (!since || day < since) since = day;
+    dayCounts.set(day, (dayCounts.get(day) || 0) + count);
     if (day === today) todayCount += count;
     if (day >= weekStart && day <= weekEnd) weekCount += count;
     if (day.slice(0, 7) === monthKey) monthCount += count;
@@ -95,7 +97,13 @@ export function computeStats(rows, nowMs, tzHours) {
   for (const [start, count] of weeks) if (count > bestWeek.count) bestWeek = { start, count };
   let bestMonth = { month: null, count: 0 };
   for (const [month, count] of months) if (count > bestMonth.count) bestMonth = { month, count };
-  return { today, weekStart, weekEnd, monthKey, total, todayCount, weekCount, monthCount, since, bestDay, bestWeek, bestMonth };
+  // daily counts for the last 14 days (ending today) -> sparkline on the card
+  const recent = [];
+  for (let k = 13; k >= 0; k--) {
+    const d = addDays(today, -k);
+    recent.push({ day: d, count: dayCounts.get(d) || 0 });
+  }
+  return { today, weekStart, weekEnd, monthKey, total, todayCount, weekCount, monthCount, since, bestDay, bestWeek, bestMonth, recent };
 }
 
 // ---------- SVG card ----------
@@ -110,86 +118,172 @@ export function renderCard(stats) {
     `<line class="hrule" style="transform-origin:${cx + headHalf + 22}px ${ruleY}px" x1="${cx + headHalf + 22}" y1="${ruleY}" x2="${cx + headHalf + 96}" y2="${ruleY}" stroke="${C.PANEL}" stroke-width="1.5"/>` +
     `<text class="htitle" x="${cx}" y="${HEAD_BASE}" text-anchor="middle" font-family="${MONO}" font-size="${HEAD_FS}" font-weight="700" letter-spacing="${HEAD_LS}" fill="${C.WHITE}">VISITORS</text>`;
 
-  // left panel: total README views hero
+  // ---------- left hero tile: icon chip + README VIEWS + LIVE pill + big total + 14-day sparkline ----------
   const L = { x: 28, y: 84, w: 484, h: 216 };
-  const lcx = L.x + L.w / 2;
-  const ringCY = L.y + 50;
   const sinceLine = stats.since ? `ALL TIME · SINCE ${fmtDayYear(stats.since)}` : "ALL TIME";
+
+  const recent = Array.isArray(stats.recent) ? stats.recent.slice(-14) : [];
+  const sparkMax = Math.max(1, ...recent.map((p) => p.count));
+  const sparkPeak = recent.reduce((m, p) => Math.max(m, p.count), 0);
+  const sx0 = L.x + 25, sx1 = L.x + L.w - 25; // 53 .. 487
+  const syTop = L.y + 145, syBase = L.y + 186; // 229 .. 270
+  const nSeg = Math.max(1, recent.length - 1);
+  const sparkPts = recent.map((p, i) => [
+    sx0 + ((sx1 - sx0) * i) / nSeg,
+    syBase - ((syBase - syTop) * p.count) / sparkMax,
+  ]);
+  const sparkLine = sparkPts.map(([x, y], i) => `${i ? "L" : "M"} ${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const sparkArea = sparkPts.length
+    ? `${sparkLine} L ${sparkPts[sparkPts.length - 1][0].toFixed(1)} ${syBase} L ${sparkPts[0][0].toFixed(1)} ${syBase} Z`
+    : "";
+  let sparkLen = 0;
+  for (let i = 1; i < sparkPts.length; i++) sparkLen += Math.hypot(sparkPts[i][0] - sparkPts[i - 1][0], sparkPts[i][1] - sparkPts[i - 1][1]);
+  const lastPt = sparkPts[sparkPts.length - 1] || [sx1, syBase];
+
+  const liveX = L.x + L.w - 24 - 62, liveY = L.y + 21;
   const leftSvg =
-    `<rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="16" fill="none" stroke="${C.PANEL}" stroke-width="1.5"/>` +
-    `<g class="heroring">` +
-      `<circle cx="${lcx}" cy="${ringCY}" r="25" fill="none" stroke="${C.RED}" stroke-opacity="0.62" stroke-width="2.4"/>` +
-      `<g transform="translate(${lcx} ${ringCY})" fill="none" stroke="${C.WARM}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">` +
-        `<path d="M -13.5 0 C -8.5 -8.2 8.5 -8.2 13.5 0 C 8.5 8.2 -8.5 8.2 -13.5 0 Z"/>` +
-        `<circle r="4.3"/>` +
-        `<circle r="1.7" fill="${C.WARM}" stroke="none"/>` +
+    `<rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="16" fill="url(#tileBg)" stroke="#252c36" stroke-width="1"/>` +
+    `<rect x="${L.x}" y="${L.y}" width="${L.w}" height="${L.h}" rx="16" fill="url(#heroTint)"/>` +
+    `<g class="chipg">` +
+      `<rect x="${L.x + 24}" y="${L.y + 18}" width="30" height="30" rx="9" fill="#ff3b30" fill-opacity="0.10" stroke="#ff3b30" stroke-opacity="0.35" stroke-width="1"/>` +
+      `<g transform="translate(${L.x + 39} ${L.y + 33})" fill="none" stroke="${C.WARM}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">` +
+        `<path d="M -10.5 0 C -6.6 -6 6.6 -6 10.5 0 C 6.6 6 -6.6 6 -10.5 0 Z"/>` +
+        `<circle r="3.3"/>` +
+        `<circle r="1.2" fill="${C.WARM}" stroke="none"/>` +
       `</g>` +
     `</g>` +
-    `<text class="total" x="${lcx}" y="${L.y + 131}" text-anchor="middle" font-family="${MONO}" font-size="44" font-weight="700" fill="${C.WHITE}">${nfmt(stats.total)}</text>` +
-    `<text class="lbl" x="${lcx}" y="${L.y + 158}" text-anchor="middle" font-family="${MONO}" font-size="13.5" font-weight="700" letter-spacing="2.4" fill="${C.MUTED}">README VIEWS</text>` +
-    `<text class="lbl2" x="${lcx}" y="${L.y + 183}" text-anchor="middle" font-family="${MONO}" font-size="13" letter-spacing="0.9" fill="${C.MUTED}">${esc(sinceLine)}</text>`;
+    `<text class="lbl" x="${L.x + 64}" y="${L.y + 38}" font-family="${MONO}" font-size="12.5" font-weight="700" letter-spacing="2.1" fill="${C.MUTED}">README VIEWS</text>` +
+    `<g class="livepill">` +
+      `<rect x="${liveX}" y="${liveY}" width="62" height="24" rx="12" fill="#ff3b30" fill-opacity="0.08" stroke="#ff3b30" stroke-opacity="0.35" stroke-width="1"/>` +
+      `<circle class="livehalo" cx="${liveX + 14}" cy="${liveY + 12}" r="3.2" fill="none" stroke="${C.RED}" stroke-width="1.2"/>` +
+      `<circle class="livedot" cx="${liveX + 14}" cy="${liveY + 12}" r="3" fill="${C.RED}"/>` +
+      `<text x="${liveX + 23}" y="${liveY + 15.8}" font-family="${MONO}" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="${C.WARM}">LIVE</text>` +
+    `</g>` +
+    `<text class="total" x="${L.x + 23}" y="${L.y + 106}" font-family="${MONO}" font-size="64" font-weight="700" fill="url(#heroNum)">${nfmt(stats.total)}</text>` +
+    `<text class="lbl2" x="${L.x + 25}" y="${L.y + 129}" font-family="${MONO}" font-size="12.5" letter-spacing="0.8" fill="${C.MUTED}">${esc(sinceLine)}</text>` +
+    `<path class="sparkarea" d="${sparkArea}" fill="url(#sparkFill)"/>` +
+    `<path class="sparkglow" d="${sparkLine}" fill="none" stroke="${C.RED}" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${sparkLen.toFixed(1)}" filter="url(#sparkGlow)"/>` +
+    `<path class="sparkline" d="${sparkLine}" fill="none" stroke="url(#sparkStroke)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${sparkLen.toFixed(1)}"/>` +
+    `<g class="enddot">` +
+      `<circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="8" fill="${C.RED}" fill-opacity="0.18"/>` +
+      `<circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="3.6" fill="${C.RED}" stroke="${C.BG}" stroke-width="1.8"/>` +
+    `</g>` +
+    `<text class="lbl3" x="${L.x + 25}" y="${L.y + 204}" font-family="${MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="${C.MUTED}">LAST 14 DAYS</text>` +
+    `<text class="lbl3" x="${L.x + L.w - 25}" y="${L.y + 204}" text-anchor="end" font-family="${MONO}" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="${C.MUTED}">PEAK ${nfmt(sparkPeak)}</text>`;
 
-  // right panel: 3 x 2 grid - today / this week / this month, best day / best week / best month
-  const R = { x: 532, y: 84, w: 640, h: 216 };
-  const colW = R.w / 3, rowH = R.h / 2;
+  // ---------- right side: 3 x 2 modern stat tiles ----------
+  const R = { x: 532, y: 84, w: 640, h: 216 }, GAP = 12;
+  const TW = (R.w - GAP * 2) / 3, TH = (R.h - GAP) / 2;
+  const star = (R1, r1) => {
+    const pts = [];
+    for (let k = 0; k < 10; k++) {
+      const a = -Math.PI / 2 + (Math.PI / 5) * k;
+      const rad = k % 2 === 0 ? R1 : r1;
+      pts.push(`${(rad * Math.cos(a)).toFixed(1)},${(rad * Math.sin(a)).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  };
+  const icons = {
+    today: `<circle r="5.6"/><path d="M 0 -3.2 V 0 L 2.6 1.5"/>`,
+    week: `<rect x="-6" y="-5" width="12" height="11" rx="2"/><line x1="-3.2" y1="-6.6" x2="-3.2" y2="-4"/><line x1="3.2" y1="-6.6" x2="3.2" y2="-4"/><line x1="-6" y1="-1.8" x2="6" y2="-1.8"/>`,
+    month: `<rect x="-6.2" y="-5.4" width="12.4" height="11.4" rx="2"/><line x1="-6.2" y1="-1.8" x2="6.2" y2="-1.8"/><circle cx="-2.8" cy="1.8" r="0.9" fill="${C.WARM}" stroke="none"/><circle cx="0.6" cy="1.8" r="0.9" fill="${C.WARM}" stroke="none"/><circle cx="4" cy="1.8" r="0.9" fill="${C.WARM}" stroke="none"/>`,
+    bestDay: `<polygon points="${star(6.4, 2.9)}" fill="${C.WARM}" stroke="none"/>`,
+    bestWeek: `<polyline points="-6.2,3.6 -1.8,-1.4 1.6,1.2 6.2,-4"/><polyline points="2.6,-4.2 6.2,-4.2 6.2,-0.6"/>`,
+    bestMonth: `<path d="M 0 -6.4 L 1.6 -1.6 L 6.4 0 L 1.6 1.6 L 0 6.4 L -1.6 1.6 L -6.4 0 L -1.6 -1.6 Z" fill="${C.WARM}" stroke="none"/>`,
+  };
   const cells = [
-    { label: "TODAY", value: stats.todayCount, sub: fmtDay(stats.today) },
-    { label: "THIS WEEK", value: stats.weekCount, sub: fmtWeek(stats.weekStart) },
-    { label: "THIS MONTH", value: stats.monthCount, sub: fmtMonth(stats.monthKey) },
-    { label: "BEST DAY", value: stats.bestDay.count, sub: stats.bestDay.day ? fmtDayYear(stats.bestDay.day) : "—" },
-    { label: "BEST WEEK", value: stats.bestWeek.count, sub: fmtWeek(stats.bestWeek.start) },
-    { label: "BEST MONTH", value: stats.bestMonth.count, sub: fmtMonth(stats.bestMonth.month) },
+    { key: "today", label: "TODAY", value: stats.todayCount, sub: fmtDay(stats.today), best: false },
+    { key: "week", label: "THIS WEEK", value: stats.weekCount, sub: fmtWeek(stats.weekStart), best: false },
+    { key: "month", label: "THIS MONTH", value: stats.monthCount, sub: fmtMonth(stats.monthKey), best: false },
+    { key: "bestDay", label: "BEST DAY", value: stats.bestDay.count, sub: stats.bestDay.day ? fmtDayYear(stats.bestDay.day) : "—", best: true },
+    { key: "bestWeek", label: "BEST WEEK", value: stats.bestWeek.count, sub: fmtWeek(stats.bestWeek.start), best: true },
+    { key: "bestMonth", label: "BEST MONTH", value: stats.bestMonth.count, sub: fmtMonth(stats.bestMonth.month), best: true },
   ];
-  let rightSvg =
-    `<rect x="${R.x}" y="${R.y}" width="${R.w}" height="${R.h}" rx="16" fill="none" stroke="${C.PANEL}" stroke-width="1.5"/>` +
-    `<line class="divider-h" style="transform-origin:${R.x + 18}px ${R.y + rowH}px" x1="${R.x + 18}" y1="${R.y + rowH}" x2="${R.x + R.w - 18}" y2="${R.y + rowH}" stroke="${C.PANEL}" stroke-width="1.2"/>`;
-  for (let i = 1; i < 3; i++) {
-    const dx = R.x + colW * i;
-    rightSvg += `<line class="divider-v" style="transform-origin:${dx}px ${R.y + 18}px" x1="${dx}" y1="${R.y + 18}" x2="${dx}" y2="${R.y + R.h - 18}" stroke="${C.PANEL}" stroke-width="1.2"/>`;
-  }
+  let rightSvg = "";
   cells.forEach((cell, idx) => {
     const col = idx % 3, row = Math.floor(idx / 3);
-    const mx = R.x + colW * (col + 0.5);
-    const y0 = R.y + row * rowH;
+    const tx = R.x + col * (TW + GAP), ty = R.y + row * (TH + GAP);
     const delay = (0.45 + idx * 0.06).toFixed(2);
     rightSvg +=
       `<g class="cell" style="--d:${delay}s">` +
-        `<text x="${mx}" y="${y0 + 29}" text-anchor="middle" font-family="${MONO}" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="${C.MUTED}">${cell.label}</text>` +
-        `<text class="num" x="${mx}" y="${y0 + 67}" text-anchor="middle" font-family="${MONO}" font-size="28" font-weight="700" fill="${C.WHITE}">${nfmt(cell.value)}</text>` +
-        `<text x="${mx}" y="${y0 + 89}" text-anchor="middle" font-family="${MONO}" font-size="12.5" letter-spacing="0.4" fill="${C.MUTED}">${esc(cell.sub)}</text>` +
+        `<rect x="${tx.toFixed(1)}" y="${ty}" width="${TW.toFixed(1)}" height="${TH}" rx="14" fill="url(#tileBg)" stroke="#252c36" stroke-width="1"/>` +
+        `<text x="${(tx + 16).toFixed(1)}" y="${ty + 27}" font-family="${MONO}" font-size="11" font-weight="700" letter-spacing="1.5" fill="${C.MUTED}">${cell.label}</text>` +
+        `<g transform="translate(${(tx + TW - 21).toFixed(1)} ${ty + 23})" fill="none" stroke="${C.WARM}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">${icons[cell.key]}</g>` +
+        `<text class="num" x="${(tx + 16).toFixed(1)}" y="${ty + 65}" font-family="${MONO}" font-size="30" font-weight="700" fill="${cell.best ? C.WARM : C.WHITE}">${nfmt(cell.value)}</text>` +
+        `<text x="${(tx + 16).toFixed(1)}" y="${ty + 87}" font-family="${MONO}" font-size="12.5" letter-spacing="0.4" fill="${C.MUTED}">${esc(cell.sub)}</text>` +
       `</g>`;
   });
 
+  // ---------- defs + CSS choreography ----------
+  const defsSvg = `<defs>
+    <linearGradient id="tileBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#161c24"/>
+      <stop offset="1" stop-color="#10151c"/>
+    </linearGradient>
+    <radialGradient id="heroTint" cx="0.08" cy="0.04" r="0.95">
+      <stop offset="0" stop-color="#ff3b30" stop-opacity="0.16"/>
+      <stop offset="0.55" stop-color="#ff3b30" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#ff3b30" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="heroNum" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#f8fbff"/>
+      <stop offset="0.55" stop-color="#f0f6fc"/>
+      <stop offset="1" stop-color="#ffb9ad"/>
+    </linearGradient>
+    <linearGradient id="sparkStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff3b30"/>
+      <stop offset="1" stop-color="#f3a89c"/>
+    </linearGradient>
+    <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff3b30" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ff3b30" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sparkGlow" x="-20%" y="-60%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+  </defs>`;
+
   // Entrance choreography (CSS only) tweens each element in, holds, then replays every 15s - same
-  // cadence as the statistics card. Static and fully visible under prefers-reduced-motion.
+  // cadence as the statistics card. The LIVE dot/halo and ink stay calm-pulsing continuously.
+  // Static and fully visible under prefers-reduced-motion.
   const CYCLE = 15;
   const pc = (sec) => `${((sec / CYCLE) * 100).toFixed(3)}%`;
   const styleSvg = `<style>
     @media (prefers-reduced-motion: no-preference) {
       .htitle { animation: fadein ${CYCLE}s ease-out 0.05s infinite both; }
       .hrule { transform-box: view-box; animation: growx ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.12s infinite both; }
-      .heroring { transform-box: fill-box; transform-origin: center; animation: ringpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.2s infinite both; }
-      .total { transform-box: fill-box; transform-origin: center; animation: totalpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.36s infinite both; }
-      .lbl { animation: fadein ${CYCLE}s ease-out 0.58s infinite both; }
-      .lbl2 { animation: fadein ${CYCLE}s ease-out 0.68s infinite both; }
-      .divider-v { transform-box: view-box; animation: growy ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.22s infinite both; }
-      .divider-h { transform-box: view-box; animation: growx ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.3s infinite both; }
+      .chipg { transform-box: fill-box; transform-origin: center; animation: ringpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.18s infinite both; }
+      .lbl { animation: fadein ${CYCLE}s ease-out 0.3s infinite both; }
+      .livepill { animation: fadein ${CYCLE}s ease-out 0.24s infinite both; }
+      .total { transform-box: fill-box; transform-origin: center; animation: totalpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.3s infinite both; }
+      .lbl2 { animation: fadein ${CYCLE}s ease-out 0.46s infinite both; }
+      .sparkarea { animation: sparkfade ${CYCLE}s ease-out 0.55s infinite both; }
+      .sparkglow, .sparkline { animation: sparkdraw ${CYCLE}s cubic-bezier(.3,.7,.2,1) 0.5s infinite both; }
+      .enddot { transform-box: fill-box; transform-origin: center; animation: endpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 1.2s infinite both; }
+      .lbl3 { animation: fadein ${CYCLE}s ease-out 0.9s infinite both; }
       .cell { animation: cellin ${CYCLE}s cubic-bezier(.2,.7,.2,1) infinite both; animation-delay: var(--d); }
       .num { transform-box: fill-box; transform-origin: center; animation: numpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) infinite both; animation-delay: calc(var(--d) + 0.12s); }
+      .livedot { transform-box: fill-box; transform-origin: center; animation: livedot 2.2s ease-in-out infinite; }
+      .livehalo { transform-box: fill-box; transform-origin: center; animation: livehalo 2.2s ease-out infinite; }
     }
     @keyframes fadein { 0% { opacity: 0; } ${pc(0.45)} { opacity: 1; } 100% { opacity: 1; } }
     @keyframes growx { 0% { transform: scaleX(0); } ${pc(0.55)} { transform: scaleX(1); } 100% { transform: scaleX(1); } }
-    @keyframes growy { 0% { transform: scaleY(0); } ${pc(0.55)} { transform: scaleY(1); } 100% { transform: scaleY(1); } }
     @keyframes ringpop { 0% { opacity: 0; transform: scale(0.7); } ${pc(0.4)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
-    @keyframes totalpop { 0% { opacity: 0; transform: scale(0.82); } ${pc(0.45)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes totalpop { 0% { opacity: 0; transform: scale(0.86); } ${pc(0.45)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes sparkfade { 0% { opacity: 0; } ${pc(0.55)} { opacity: 1; } 100% { opacity: 1; } }
+    @keyframes sparkdraw { 0% { stroke-dashoffset: ${sparkLen.toFixed(1)}; } ${pc(0.85)} { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; } }
+    @keyframes endpop { 0% { opacity: 0; transform: scale(0.2); } ${pc(0.22)} { opacity: 1; transform: scale(1.25); } ${pc(0.35)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
     @keyframes cellin { 0% { opacity: 0; transform: translateY(8px); } ${pc(0.45)} { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
     @keyframes numpop { 0% { opacity: 0; transform: scale(0.82); } ${pc(0.45)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes livedot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.72); } }
+    @keyframes livehalo { 0% { opacity: 0.7; transform: scale(0.6); } 70%, 100% { opacity: 0; transform: scale(2.4); } }
   </style>`;
 
   const aria = `Visitors card — ${nfmt(stats.total)} README views all time since ${fmtDayYear(stats.since)}; today ${nfmt(stats.todayCount)}; this week ${nfmt(stats.weekCount)}; this month ${nfmt(stats.monthCount)}; best day ${nfmt(stats.bestDay.count)}${stats.bestDay.day ? ` on ${fmtDayYear(stats.bestDay.day)}` : ""}; best week ${nfmt(stats.bestWeek.count)}${stats.bestWeek.start ? ` (${fmtWeek(stats.bestWeek.start)})` : ""}; best month ${nfmt(stats.bestMonth.count)}${stats.bestMonth.month ? ` (${fmtMonth(stats.bestMonth.month)})` : ""}. Counts approximate README image loads, not unique visitors.`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(aria)}">
   ${styleSvg}
+  ${defsSvg}
   <rect x="0" y="0" width="${W}" height="${H}" rx="26" fill="${C.BG}"/>
   ${headerSvg}
   ${leftSvg}
