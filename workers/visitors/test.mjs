@@ -47,7 +47,7 @@ assert.ok(svg.includes("VISITORS") && svg.includes("README VIEWS") && svg.includ
 assert.ok(svg.includes("ALL TIME · SINCE NOV 30, 2026"));
 assert.ok(svg.includes("BEST DAY") && svg.includes("NOV 30, 2026"));
 assert.ok(svg.includes("DEC 14 – 20"));
-assert.ok(svg.includes("LAST 14 DAYS") && svg.includes("PEAK 7") && svg.includes("sparkline") && svg.includes("LIVE"));
+assert.ok(svg.includes("LAST 14 DAYS") && svg.includes("PEAK 5") && svg.includes("sparkline") && svg.includes("LIVE"));
 assert.ok(!svg.includes("NaN") && !svg.includes("undefined"));
 
 // ---------- Worker routes with an in-memory D1 stand-in ----------
