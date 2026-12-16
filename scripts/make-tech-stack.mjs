@@ -1,5 +1,5 @@
 // Builds assets/tech-stack.svg — a dark card with a tracked "TECH STACK" header, the Devicon logos
-// (inlined, ids namespaced) and their names in two rows of seven. No dependencies.
+// (inlined, ids namespaced) and their names in two rows of eight. No dependencies.
 // Run: node scripts/make-tech-stack.mjs
 // Optional env: STYLE=duotone|brand|tiles (default duotone), OUT_FILE=assets/...
 import { readFileSync, writeFileSync } from "node:fs";
@@ -14,10 +14,10 @@ const W = 1200, H = 292;
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const ICON = 48;
 const ICON_TILE = 40;
-const SPACING = 144;
+const SPACING = 132;
 const ROW_YS = [102, 204];
 const ROWS = 2;
-const COLS = 7;
+const COLS = 8;
 
 // duotone ramp (deep red -> red -> coral -> cream), matched to the hannya cutout / blossom hero
 const RAMP = ["#7c231e", "#d0392f", "#f3a89c", "#f6e7da"].map((hx) => {
@@ -38,18 +38,20 @@ function mapDuo(h) {
   return best.hx;
 }
 
-// row 1: the original seven · row 2: the new additions
+// row 1: languages, frameworks, mobile & markup · row 2: styles, data, backend, tools & community
 const stack = [
   { key: "php", label: "PHP" },
-  { key: "mysql", label: "MySQL" },
+  { key: "laravel", label: "Laravel" },
+  { key: "python", label: "Python" },
+  { key: "javascript", label: "JavaScript" },
+  { key: "typescript", label: "TypeScript" },
+  { key: "react", label: "React" },
   { key: "flutter", label: "Flutter" },
   { key: "html5", label: "HTML5" },
   { key: "css3", label: "CSS3" },
-  { key: "typescript", label: "TypeScript" },
-  { key: "python", label: "Python" },
-  { key: "javascript", label: "JavaScript" },
-  { key: "react", label: "React" },
   { key: "tailwindcss", label: "Tailwind CSS" },
+  { key: "mysql", label: "MySQL" },
+  { key: "firebase", label: "Firebase" },
   { key: "git", label: "Git" },
   { key: "github", label: "GitHub" },
   { key: "figma", label: "Figma" },
