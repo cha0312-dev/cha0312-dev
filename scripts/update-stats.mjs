@@ -149,7 +149,7 @@ const ringSvg =
   `<circle cx="${rc.x}" cy="${rc.y}" r="${rc.r}" fill="none" stroke="${C_TRACK}" stroke-width="8"/>` +
   (pct > 0.002
     ? `<circle class="gauge" cx="${rc.x}" cy="${rc.y}" r="${rc.r}" fill="none" stroke="${C_RED}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${rc.x} ${rc.y})"/>` +
-      `<g class="tipdot"><circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="10" fill="${C_RED}" fill-opacity="0.18"/><circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="5.2" fill="${C_RED}" stroke="${C_BG}" stroke-width="2"/></g>`
+      `<g class="tipdot"><circle class="tipglow" cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="10" fill="${C_RED}" fill-opacity="0.18"/><circle cx="${tipX.toFixed(1)}" cy="${tipY.toFixed(1)}" r="5.2" fill="${C_RED}" stroke="${C_BG}" stroke-width="2"/></g>`
     : "") +
   `<text class="ringnum" x="${rc.x}" y="${rc.y + 3}" text-anchor="middle" font-family="${MONO}" font-size="30" font-weight="700" fill="${C_WHITE}">${activeDays}</text>` +
   `<g class="ringcap">` +
@@ -202,33 +202,41 @@ cols.forEach((c, i) => {
     `</g>`;
 });
 
-// One-shot entrance animations (CSS only - README embeds the card as an <img>). Everything is static
-// and fully visible under prefers-reduced-motion; the keyframes only run when motion is allowed.
+// Entrance choreography (CSS only - README embeds the card as an <img>, so it starts on page load,
+// not on scroll). Each element tweens in over its own window, holds its final state, then the whole
+// entrance replays every CYCLE seconds - short enough that scrolling down to the card catches a replay,
+// matching the contribution chart's tour cadence. The ring tip halo also breathes continuously.
+// Everything is static and fully visible under prefers-reduced-motion.
+const CYCLE = 15; // seconds per replay
+const pc = (sec) => `${((sec / CYCLE) * 100).toFixed(3)}%`; // tween time -> % of the cycle
 const styleSvg = `<style>
     @media (prefers-reduced-motion: no-preference) {
-      .htitle { animation: fadein 0.5s ease-out 0.05s both; }
-      .hrule { transform-box: view-box; animation: growx 0.55s cubic-bezier(.2,.7,.2,1) 0.12s both; }
-      .subhead { animation: fadein 0.45s ease-out 0.2s both; }
-      .row { animation: rowin 0.45s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d); }
-      .ico { transform-box: fill-box; transform-origin: center; animation: icoin 0.4s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) + 0.06s); }
-      .col { animation: colin 0.5s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d); }
-      .bignum { transform-box: fill-box; transform-origin: center; animation: numin 0.5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--d) + 0.14s); }
-      .divider { transform-box: view-box; animation: growy 0.55s cubic-bezier(.2,.7,.2,1) 0.55s both; }
-      .gauge { animation: sweep 1.05s cubic-bezier(.3,.7,.2,1) 0.35s both; }
-      .ringnum { transform-box: fill-box; transform-origin: center; animation: ringpop 0.5s cubic-bezier(.2,.8,.2,1) 1.05s both; }
-      .tipdot { transform-box: fill-box; transform-origin: center; animation: tippop 0.4s cubic-bezier(.2,.8,.2,1) 1.3s both; }
-      .ringcap { animation: fadein 0.45s ease-out 1.25s both; }
+      .htitle { animation: fadein ${CYCLE}s ease-out 0.05s infinite both; }
+      .hrule { transform-box: view-box; animation: growx ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.12s infinite both; }
+      .subhead { animation: fadein ${CYCLE}s ease-out 0.2s infinite both; }
+      .row { animation: rowin ${CYCLE}s cubic-bezier(.2,.7,.2,1) infinite both; animation-delay: var(--d); }
+      .ico { transform-box: fill-box; transform-origin: center; animation: icoin ${CYCLE}s cubic-bezier(.2,.8,.2,1) infinite both; animation-delay: calc(var(--d) + 0.06s); }
+      .col { animation: colin ${CYCLE}s cubic-bezier(.2,.7,.2,1) infinite both; animation-delay: var(--d); }
+      .bignum { transform-box: fill-box; transform-origin: center; animation: numin ${CYCLE}s cubic-bezier(.2,.8,.2,1) infinite both; animation-delay: calc(var(--d) + 0.14s); }
+      .divider { transform-box: view-box; animation: growy ${CYCLE}s cubic-bezier(.2,.7,.2,1) 0.55s infinite both; }
+      .gauge { animation: sweep ${CYCLE}s cubic-bezier(.3,.7,.2,1) 0.35s infinite both; }
+      .ringnum { transform-box: fill-box; transform-origin: center; animation: ringpop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.35s infinite both; }
+      .tipdot { transform-box: fill-box; transform-origin: center; animation: tippop ${CYCLE}s cubic-bezier(.2,.8,.2,1) 0.35s infinite both; }
+      .ringcap { animation: ringcapin ${CYCLE}s ease-out 0.35s infinite both; }
+      .tipglow { transform-box: fill-box; transform-origin: center; animation: halopulse 2.6s ease-in-out infinite; }
     }
-    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes growx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-    @keyframes growy { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-    @keyframes rowin { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
-    @keyframes icoin { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
-    @keyframes colin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    @keyframes numin { from { opacity: 0; transform: scale(0.82); } 60% { opacity: 1; } to { opacity: 1; transform: scale(1); } }
-    @keyframes sweep { from { stroke-dashoffset: ${circ.toFixed(1)}; } to { stroke-dashoffset: ${off.toFixed(1)}; } }
-    @keyframes ringpop { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
-    @keyframes tippop { 0% { opacity: 0; transform: scale(0.2); } 70% { opacity: 1; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes fadein { 0% { opacity: 0; } ${pc(0.45)} { opacity: 1; } 100% { opacity: 1; } }
+    @keyframes growx { 0% { transform: scaleX(0); } ${pc(0.55)} { transform: scaleX(1); } 100% { transform: scaleX(1); } }
+    @keyframes growy { 0% { transform: scaleY(0); } ${pc(0.55)} { transform: scaleY(1); } 100% { transform: scaleY(1); } }
+    @keyframes rowin { 0% { opacity: 0; transform: translateX(-8px); } ${pc(0.45)} { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
+    @keyframes icoin { 0% { opacity: 0; transform: scale(0.6); } ${pc(0.4)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes colin { 0% { opacity: 0; transform: translateY(8px); } ${pc(0.5)} { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
+    @keyframes numin { 0% { opacity: 0; transform: scale(0.82); } ${pc(0.5)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes sweep { 0% { stroke-dashoffset: ${circ.toFixed(1)}; } ${pc(1.05)} { stroke-dashoffset: ${off.toFixed(1)}; } 100% { stroke-dashoffset: ${off.toFixed(1)}; } }
+    @keyframes ringpop { 0%, ${pc(0.7)} { opacity: 0; transform: scale(0.7); } ${pc(1.2)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes tippop { 0%, ${pc(0.95)} { opacity: 0; transform: scale(0.2); } ${pc(1.23)} { opacity: 1; transform: scale(1.3); } ${pc(1.35)} { opacity: 1; transform: scale(1); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes ringcapin { 0%, ${pc(0.9)} { opacity: 0; } ${pc(1.35)} { opacity: 1; } 100% { opacity: 1; } }
+    @keyframes halopulse { 0%, 100% { opacity: 0.45; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.45); } }
   </style>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Statistics: ${stars} stars, ${commits} commits, ${prs} pull requests, ${issues} issues, ${contributedTo} repos contributed to; ${totalContrib} contributions in the last year, current streak ${current} days, longest streak ${longest} days, active ${activeDays} of ${days.length} days (${pctLabel})">
