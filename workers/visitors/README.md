@@ -73,10 +73,11 @@ Place this after the STATISTICS card (and before CONTRIBUTIONS) in `README.md`, 
 </p>
 ```
 
-And mirror it in `preview.html` (both dark and light panels) after the stats card:
+And mirror it in `preview.html` (both dark and light panels) after the stats card — use `?nohit=1` there so
+previewing/screenshotting never adds a view:
 
 ```html
-<p><img class="chart" src="https://profile-visitors.<your-subdomain>.workers.dev/views.svg" alt="visitors card"></p>
+<p><img class="chart" src="https://profile-visitors.<your-subdomain>.workers.dev/views.svg?nohit=1" alt="visitors card"></p>
 ```
 
 ## Free tier
