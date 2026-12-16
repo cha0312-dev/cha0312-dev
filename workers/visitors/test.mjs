@@ -63,6 +63,7 @@ class FakeDB {
         throw new Error("unexpected run: " + sql);
       },
       async all() {
+        if (!db.created) throw new Error("D1_ERROR: no such table: visits");
         const results = [...db.rows.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([day, count]) => ({ day, count }));
         return { success: true, results };
       },
@@ -75,6 +76,18 @@ const call = async (path, method = "GET") => {
   const res = await worker.fetch(new Request("https://visitors.example" + path, { method }), env);
   return { res, body: await res.text() };
 };
+
+// fresh database: /stats and ?nohit=1 work before any hit (create the table, return zeros)
+{
+  const freshEnv = { DB: new FakeDB(), TZ_OFFSET_HOURS: "8" };
+  const statsRes = await worker.fetch(new Request("https://visitors.example/stats"), freshEnv);
+  assert.equal(statsRes.status, 200);
+  assert.equal((await statsRes.json()).total, 0);
+  const previewRes = await worker.fetch(new Request("https://visitors.example/views.svg?nohit=1"), freshEnv);
+  assert.equal(previewRes.status, 200);
+  assert.ok((await previewRes.text()).includes("VISITORS"));
+  assert.equal(freshEnv.DB.rows.size, 0); // still no views recorded
+}
 
 // first GET creates the table automatically, counts 1, returns the SVG card with no-store headers
 let r = await call("/views.svg");

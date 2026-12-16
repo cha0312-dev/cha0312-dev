@@ -224,8 +224,16 @@ function jsonResponse(obj, status = 200) {
 }
 
 async function readRows(db) {
-  const res = await db.prepare("SELECT day, count FROM visits ORDER BY day").all();
-  return (res && res.results) || [];
+  try {
+    const res = await db.prepare("SELECT day, count FROM visits ORDER BY day").all();
+    return (res && res.results) || [];
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    if (!/no such table/i.test(msg)) throw err;
+    // fresh database: create the table even on read-only routes (/stats, ?nohit=1), then return zeros
+    await db.prepare(SCHEMA_SQL).run();
+    return [];
+  }
 }
 
 async function recordHit(db, day) {

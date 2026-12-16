@@ -11,4 +11,4 @@ TZ_OFFSET_HOURS = "8"
 binding = "DB"
 database_name = "profile-visitors"
 # Replace with the database_id printed by: npx wrangler d1 create profile-visitors
-database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+database_id = "c48caf3f-a7e5-4965-805e-173221f586f8"
