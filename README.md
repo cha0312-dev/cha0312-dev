@@ -30,7 +30,7 @@ I'm **Charly** — I build small things and finish them. Everything here is live
 </p>
 
 <p align="center">
-  <img src="https://profile-visitors.charlydomingo43.workers.dev/views.svg" width="100%" alt="Visitors — README views all time, today, this week, this month, best day, week and month">
+  <img src="https://profile-visitors.charlydomingo43.workers.dev/card.svg" width="100%" alt="Visitors — README views all time, today, this week, this month, best day, week and month"><img src="https://profile-visitors.charlydomingo43.workers.dev/hit.gif" width="1" height="1" alt="">
 </p>
 
 <sub><samp>C&thinsp;O&thinsp;N&thinsp;T&thinsp;R&thinsp;I&thinsp;B&thinsp;U&thinsp;T&thinsp;I&thinsp;O&thinsp;N&thinsp;S&nbsp;&nbsp;·&nbsp;&nbsp;1&thinsp;Y</samp></sub>

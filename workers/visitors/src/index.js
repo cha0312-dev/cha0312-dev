@@ -1,10 +1,15 @@
 // Cloudflare Worker + D1 visitor counter for the cha0312-profile README.
 //
 // Routes:
-//   GET  /views.svg          record one README image load and return the VISITORS card (SVG, no-store)
+//   GET  /card.svg           return the VISITORS card without recording a load (display image for the README)
+//   GET  /hit.gif            record one README load and return a 1x1 transparent pixel (tracking image for the README)
+//   GET  /views.svg          legacy: record one load and return the card
 //   GET  /views.svg?nohit=1  return the card without recording a load (preview / debugging)
-//   HEAD /views.svg          headers only, no hit
+//   HEAD on any image route  headers only, no hit
 //   GET  /stats              JSON breakdown, no hit
+//
+// The README embeds /card.svg (always rendered, never counted) plus an invisible /hit.gif (counted). You can
+// block ONLY /hit.gif in your own browser (e.g. an ad-blocker user rule) and still see the live card yourself.
 //
 // The numbers are approximate README image loads fetched through GitHub's Camo proxy - not unique people.
 // Day boundaries use TZ_OFFSET_HOURS from wrangler.toml (default 8 = UTC+8).
@@ -293,9 +298,24 @@ export function renderCard(stats) {
 }
 
 // ---------- Worker ----------
+// 1x1 transparent GIF used as the counting pixel.
+const PIXEL_GIF = Uint8Array.from(atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"), (c) => c.charCodeAt(0));
+
 function svgHeaders() {
   return {
     "Content-Type": "image/svg+xml; charset=utf-8",
+    "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+    "Access-Control-Allow-Origin": "*",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex",
+  };
+}
+
+function gifHeaders() {
+  return {
+    "Content-Type": "image/gif",
     "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
     "Pragma": "no-cache",
     "Expires": "0",
@@ -353,8 +373,10 @@ export default {
         headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS", "Access-Control-Allow-Headers": "*" },
       });
     }
-    if (path !== "/views.svg" && path !== "/views" && path !== "/stats") {
-      return new Response("Profile visitors counter. GET /views.svg for the card, GET /stats for JSON.\n", {
+    const isCard = path === "/card.svg" || path === "/card" || path === "/views.svg" || path === "/views";
+    const isHit = path === "/hit.gif" || path === "/pixel.gif" || path === "/track.gif";
+    if (!isCard && !isHit && path !== "/stats") {
+      return new Response("Profile visitors counter. GET /card.svg (display card, no count), GET /hit.gif (counts a view), GET /stats (JSON).\n", {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
       });
@@ -386,7 +408,19 @@ export default {
           bestMonth: s.bestMonth,
         });
       }
-      // /views.svg or /views
+      // counting pixel: records one view, returns a 1x1 transparent GIF
+      if (isHit) {
+        if (request.method === "HEAD") return new Response(null, { status: 200, headers: gifHeaders() });
+        if (request.method !== "GET") {
+          return new Response("Method Not Allowed\n", {
+            status: 405,
+            headers: { "Content-Type": "text/plain; charset=utf-8", "Allow": "GET, HEAD, OPTIONS", "Cache-Control": "no-store" },
+          });
+        }
+        await recordHit(db, today);
+        return new Response(PIXEL_GIF, { status: 200, headers: gifHeaders() });
+      }
+      // card routes: /card.svg (display only, never counts), /views.svg (counts unless ?nohit=1)
       if (request.method === "HEAD") return new Response(null, { status: 200, headers: svgHeaders() });
       if (request.method !== "GET") {
         return new Response("Method Not Allowed\n", {
@@ -394,7 +428,7 @@ export default {
           headers: { "Content-Type": "text/plain; charset=utf-8", "Allow": "GET, HEAD, OPTIONS", "Cache-Control": "no-store" },
         });
       }
-      const nohit = url.searchParams.get("nohit") === "1";
+      const nohit = path === "/card.svg" || path === "/card" || url.searchParams.get("nohit") === "1";
       if (!nohit) await recordHit(db, today);
       const rows = await readRows(db);
       const stats = computeStats(rows, nowMs, tz);

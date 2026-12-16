@@ -1,7 +1,8 @@
 # VISITORS card — Cloudflare Worker + D1
 
-A tiny self-hosted counter for the profile README. `GET /views.svg` records one README image load and returns a
-dark/red SVG card matching the profile's **VISITORS** style:
+A tiny self-hosted counter for the profile README. The README embeds a display card (`/card.svg`, never counted)
+plus an invisible 1×1 tracking pixel (`/hit.gif`, counts one load), and the Worker returns a dark/red SVG card
+matching the profile's **VISITORS** style:
 
 - **Total** README views (all time) + when tracking started
 - **Today**, **This week** (Mon–Sun), **This month**
@@ -23,9 +24,11 @@ dark/red SVG card matching the profile's **VISITORS** style:
 
 | Route | Behaviour |
 |---|---|
-| `GET /views.svg` | Records one view and returns the SVG card (`Cache-Control: no-store`) |
-| `GET /views.svg?nohit=1` | Returns the card **without** counting (for testing/preview) |
-| `HEAD /views.svg` | Headers only, no hit |
+| `GET /card.svg` | Returns the SVG card **without** counting — the display image embedded in the README |
+| `GET /hit.gif` | Records one view and returns a 1×1 transparent GIF — the invisible tracking image in the README |
+| `GET /views.svg` | Legacy: records one view and returns the SVG card |
+| `GET /views.svg?nohit=1` | Returns the card without counting (for testing/preview) |
+| `HEAD` on any image route | Headers only, no hit |
 | `GET /stats` | JSON breakdown, no hit — handy for debugging |
 
 ## One-time deploy (free plan, no credit card)
@@ -57,28 +60,51 @@ npx wrangler d1 execute profile-visitors --remote --file=./schema.sql
 ## Test it
 
 ```powershell
-# open in a browser or curl — each GET /views.svg adds 1; ?nohit=1 previews without counting
-curl.exe https://profile-visitors.<your-subdomain>.workers.dev/views.svg
-curl.exe "https://profile-visitors.<your-subdomain>.workers.dev/views.svg?nohit=1"
+# /card.svg shows the card without counting; /hit.gif counts one view; /stats shows JSON
+curl.exe https://profile-visitors.<your-subdomain>.workers.dev/card.svg
+curl.exe https://profile-visitors.<your-subdomain>.workers.dev/hit.gif
 curl.exe https://profile-visitors.<your-subdomain>.workers.dev/stats
 ```
 
 ## Add it to the profile README
 
-Place this after the STATISTICS card (and before CONTRIBUTIONS) in `README.md`, replacing the URL with yours:
+Place this after the STATISTICS card (and before CONTRIBUTIONS) in `README.md`, replacing the URL with yours.
+The first image is the visible card (never counted); the 1×1 image next to it is the tracking pixel:
 
 ```html
 <p align="center">
-  <img src="https://profile-visitors.<your-subdomain>.workers.dev/views.svg" width="100%" alt="Visitors — README views all time, today, this week, this month, best day, week and month">
+  <img src="https://profile-visitors.<your-subdomain>.workers.dev/card.svg" width="100%" alt="Visitors — README views all time, today, this week, this month, best day, week and month"><img src="https://profile-visitors.<your-subdomain>.workers.dev/hit.gif" width="1" height="1" alt="">
 </p>
 ```
 
-And mirror it in `preview.html` (both dark and light panels) after the stats card — use `?nohit=1` there so
-previewing/screenshotting never adds a view:
+And mirror just the display card in `preview.html` (both dark and light panels) after the stats card — it never
+counts, so previewing/screenshotting adds no views:
 
 ```html
-<p><img class="chart" src="https://profile-visitors.<your-subdomain>.workers.dev/views.svg?nohit=1" alt="visitors card"></p>
+<p><img class="chart" src="https://profile-visitors.<your-subdomain>.workers.dev/card.svg" alt="visitors card"></p>
 ```
+
+## Excluding your own views (optional)
+
+Because the display card (`/card.svg`) and the counting pixel (`/hit.gif`) are separate images, you can block only
+the **pixel** in your own browser: guests still load it and get counted, while you keep seeing the live card and
+never add a view.
+
+GitHub proxies `/hit.gif` through `camo.githubusercontent.com/<hash>/<hex-encoded-url>`, so a user rule such as
+AdGuard's can target the hex-encoded URL (`687474…2f6869742e676966` = `https://…/hit.gif`):
+
+```
+||camo.githubusercontent.com/*<hex-of-your-hit.gif-url>*$image
+```
+
+For the deployed Worker (`https://profile-visitors.charlydomingo43.workers.dev/hit.gif`) the full rule is:
+
+```
+||camo.githubusercontent.com/*68747470733a2f2f70726f66696c652d76697369746f72732e636861726c79646f6d696e676f34332e776f726b6572732e6465762f6869742e676966*$image
+```
+
+Don't block the `card.svg` hex — that's the visible card. Use the full `hit.gif` hex (a shorter host-only prefix would
+also match `card.svg`).
 
 ## Free tier
 

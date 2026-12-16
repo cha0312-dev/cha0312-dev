@@ -123,6 +123,22 @@ assert.equal(r.res.status, 200);
 assert.equal(r.body, "");
 assert.equal(JSON.parse((await call("/stats")).body).total, 2);
 
+// display card (/card.svg) never counts, even without ?nohit=1
+r = await call("/card.svg");
+assert.equal(r.res.status, 200);
+assert.ok(r.body.includes("VISITORS"));
+assert.equal(JSON.parse((await call("/stats")).body).total, 2);
+
+// tracking pixel (/hit.gif) counts one view and returns a GIF
+r = await call("/hit.gif");
+assert.equal(r.res.status, 200);
+assert.equal(r.res.headers.get("content-type"), "image/gif");
+assert.match(r.res.headers.get("cache-control"), /no-store/);
+assert.equal(JSON.parse((await call("/stats")).body).total, 3);
+r = await call("/hit.gif", "HEAD");
+assert.equal(r.res.status, 200);
+assert.equal(JSON.parse((await call("/stats")).body).total, 3);
+
 // unknown path -> 404, wrong method -> 405, missing binding -> 500
 assert.equal((await call("/")).res.status, 404);
 assert.equal((await call("/views.svg", "POST")).res.status, 405);
